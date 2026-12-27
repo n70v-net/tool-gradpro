@@ -25,6 +25,8 @@ jobs:
           python-version: "3.13"
       - name: Tests on real Windows
         run: python -X utf8 -m unittest discover -s tests -v
+      - name: Installer tool (NSIS)
+        run: choco install nsis -y --no-progress
       - name: Build the installer
         shell: bash
         run: ./build.sh
