@@ -1,0 +1,221 @@
+{
+ "agent": "مراجع لوحات الإدارة",
+ "rules": [
+  {
+   "id": "phpmyadmin",
+   "severity": "متوسطة",
+   "title": "لوحة phpMyAdmin مفتوحة للعامة",
+   "why": "هدف دائم لمحاولات الدخول.",
+   "fix": "اقصرها على عنوانك أو على VPN.",
+   "ref": "CWE-284 · WSTG-CONF-05",
+   "check": {
+    "type": "path",
+    "path": "/phpmyadmin/",
+    "regex": "phpMyAdmin"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<title>phpMyAdmin</title>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "adminer",
+   "severity": "عالية",
+   "title": "أداة Adminer لقاعدة البيانات مكشوفة",
+   "why": "تتيح محاولة الدخول على قاعدة البيانات من أي مكان.",
+   "fix": "احذف الملف.",
+   "ref": "CWE-284",
+   "check": {
+    "type": "path",
+    "path": "/adminer.php",
+    "regex": "Adminer"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<title>Login - Adminer</title>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "wp-users",
+   "severity": "متوسطة",
+   "title": "أسماء مستخدمي ووردبريس معلنة",
+   "why": "تسهل استهداف الحسابات.",
+   "fix": "عطّل مسار المستخدمين للزوار.",
+   "ref": "CWE-200 · WSTG-IDNT-04",
+   "check": {
+    "type": "path",
+    "path": "/wp-json/wp/v2/users",
+    "regex": "\\\"slug\\\"\\s*:"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "[{\"slug\":\"admin\"}]",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "xmlrpc",
+   "severity": "منخفضة",
+   "title": "واجهة XML-RPC مفعّلة",
+   "why": "تستخدم لتضخيم محاولات الدخول.",
+   "fix": "عطّلها إذا ما تحتاجها.",
+   "ref": "CWE-307",
+   "check": {
+    "type": "path",
+    "path": "/xmlrpc.php",
+    "regex": "XML-RPC server accepts POST"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "XML-RPC server accepts POST requests only.",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "swagger",
+   "severity": "معلومة",
+   "title": "توثيق الواجهة البرمجية مفتوح",
+   "why": "يعطي خريطة المسارات.",
+   "fix": "اقفله في الإنتاج.",
+   "ref": "CWE-200",
+   "check": {
+    "type": "path",
+    "path": "/swagger.json",
+    "regex": "\\\"swagger\\\"\\s*:"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"swagger\":\"2.0\"}",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "docs-ui",
+   "severity": "معلومة",
+   "title": "صفحة Swagger مفتوحة",
+   "why": "يعطي خريطة المسارات.",
+   "fix": "اقفلها في الإنتاج.",
+   "ref": "CWE-200",
+   "check": {
+    "type": "path",
+    "path": "/docs",
+    "regex": "swagger-ui"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<div id=\"swagger-ui\">",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "metrics",
+   "severity": "متوسطة",
+   "title": "مقاييس الخادم الداخلية مكشوفة",
+   "why": "تكشف تفاصيل داخلية.",
+   "fix": "اقصرها على الشبكة الداخلية.",
+   "ref": "CWE-200",
+   "check": {
+    "type": "path",
+    "path": "/metrics",
+    "regex": "(?m)^# (HELP|TYPE) "
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "# HELP x\n# TYPE x counter",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "gitlab-ci",
+   "severity": "منخفضة",
+   "title": "ملف البناء الآلي مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.gitlab-ci.yml",
+    "regex": "(?m)^(stages|image):"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "stages:\n - build",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  }
+ ]
+}

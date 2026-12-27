@@ -1,0 +1,74 @@
+{
+ "agent": "مراجع العمليات",
+ "rules": [
+  {
+   "id": "proc-lolbin",
+   "severity": "حرجة",
+   "title": "عملية شغالة الآن بأمر مشبوه",
+   "why": "أمر مشفر أو تنزيل وتنفيذ مباشر.",
+   "fix": "شوف العملية الأب ومتى بدأت قبل ما توقفها.",
+   "ref": "MITRE T1059",
+   "table": "processes",
+   "match": {
+    "command": "(?i)(-e(nc|ncodedcommand)?\\s+[A-Za-z0-9+/=]{40,}|FromBase64String|DownloadString|DownloadFile|IEX\\s*\\(|Invoke-Expression|mshta(\\.exe)?[\\\"']?\\s+(https?:|javascript:|vbscript:)|regsvr32[^|]*/i:http|certutil[^|]*-urlcache|bitsadmin[^|]*/transfer|rundll32[^|]*javascript:|-w(indowstyle)?\\s+hidden.*(http|-enc))"
+   },
+   "test": {
+    "bad": {
+     "command": "powershell -w hidden -enc QQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBB"
+    },
+    "good": {
+     "command": "notepad.exe"
+    }
+   }
+  },
+  {
+   "id": "office-shell",
+   "severity": "حرجة",
+   "title": "برنامج Office فتح سطر أوامر",
+   "why": "علامة ملف مرفق خبيث.",
+   "fix": "أقفل الملف وافحص الجهاز.",
+   "ref": "MITRE T1566.001",
+   "table": "processes",
+   "match": {
+    "parent": "(?i)^(winword|excel|powerpnt|outlook)\\.exe$",
+    "name": "(?i)^(cmd|powershell|pwsh|wscript|cscript|mshta)\\.exe$"
+   },
+   "test": {
+    "bad": {
+     "parent": "WINWORD.EXE",
+     "name": "powershell.exe"
+    },
+    "good": {
+     "parent": "explorer.exe",
+     "name": "powershell.exe"
+    }
+   }
+  },
+  {
+   "id": "fake-system",
+   "severity": "حرجة",
+   "title": "اسم عملية نظام من مكان غلط",
+   "why": "انتحال اسم ملفات ويندوز.",
+   "fix": "افحص الملف فوراً.",
+   "ref": "MITRE T1036.005",
+   "table": "processes",
+   "match": {
+    "name": "(?i)^(svchost|lsass|csrss|services|winlogon|smss|wininit|spoolsv)\\.exe$",
+    "path": "^.+$"
+   },
+   "test": {
+    "bad": {
+     "name": "svchost.exe",
+     "path": "C:\\Users\\a\\svchost.exe"
+    },
+    "good": {
+     "name": "svchost.exe",
+     "path": "C:\\Windows\\System32\\svchost.exe"
+    }
+   },
+   "unless": {
+    "path": "(?i)^[A-Z]:\\\\Windows\\\\(System32|SysWOW64)\\\\"
+   }
+  }
+ ]
+}

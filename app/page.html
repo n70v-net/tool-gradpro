@@ -1,0 +1,88 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فريق الفحص</title>
+<style>
+@font-face{font-family:"Readex Pro";font-weight:400 700;font-display:swap;src:url(/asset/readex-arabic.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:"Readex Pro";font-weight:400 700;font-display:swap;src:url(/asset/readex-latin.woff2) format("woff2")}
+:root{--page:#fff;--surface:#f3f4f6;--field:#fff;--text:#000;--line:#e4e5e8;--edge:#cfd2d7;--accent:#0a62e0;--pill:#000;--pilltext:#fff;--red:#c62828;--orange:#b45309;--green:#157347}
+@media(prefers-color-scheme:dark){:root{--page:#0c0d0f;--surface:#1b1e22;--field:#141619;--text:#fff;--line:#2a2e34;--edge:#3b4047;--pill:#fff;--pilltext:#000;--red:#ff6b6b;--orange:#f0a04b;--green:#4ade80}}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:16px/1.7 "Readex Pro","IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--page);z-index:2}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}header .wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+header img{width:48px;height:48px}header b{font-size:18px}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-inline-start:auto}
+button,input,select,textarea{font:inherit;color:var(--text)}
+button{cursor:pointer;border:0;border-radius:99px;background:var(--surface);padding:9px 18px;transition:transform .15s cubic-bezier(.16,1,.3,1),background .2s}
+button:active{transform:scale(.97)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.main{background:var(--accent);color:#fff}nav button{background:transparent}nav button[aria-selected=true]{background:var(--pill);color:var(--pilltext)}
+h1{font-size:clamp(24px,3.4vw,40px);margin:28px 0 4px}p{margin:4px 0 14px}
+.card{background:var(--surface);border-radius:22px;padding:24px;margin:16px 0}.card h2{font-size:18px;margin:0 0 6px}
+input,textarea,select{width:100%;background:var(--field);border:1px solid var(--edge);border-radius:12px;min-height:42px;padding:9px 12px;margin:4px 0 12px}
+input.ltr{direction:ltr;text-align:left}.row{display:flex;gap:8px;flex-wrap:wrap}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}
+#status{display:flex;gap:12px;align-items:center;min-height:42px}#status button{display:none}#status.busy button{display:inline-block}
+.sum{display:flex;gap:8px;flex-wrap:wrap}.badge{border-radius:99px;padding:1px 12px;font-size:13px;border:1px solid currentColor}
+.s0,.s1{color:var(--red)}.s2{color:var(--orange)}.s3,.s4{color:var(--text)}.ok{color:var(--green)}
+pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:14px;line-height:1.8;unicode-bidi:plaintext;text-align:start}
+pre.code{direction:ltr;text-align:left;font-family:"IBM Plex Mono",Consolas,monospace;font-size:13px;background:#0f1115;color:#e6eaf0;border-radius:12px;padding:14px;max-height:360px;overflow:auto}
+[hidden]{display:none}@media(max-width:600px){.wrap{padding:0 14px}nav{margin:0}}@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+<header><div class="wrap"><img src="/asset/logo.svg" alt=""><b>فريق الفحص</b><button data-a="openreports" data-f="f">التقارير</button>
+<nav role="tablist">
+<button role="tab" data-tab="web" aria-selected="true">فحص موقع</button><button role="tab" data-tab="host" aria-selected="false">فحص الجهاز</button><button role="tab" data-tab="files" aria-selected="false">فحص الملفات</button><button role="tab" data-tab="proj" aria-selected="false">فحص مشروع</button><button role="tab" data-tab="guide" aria-selected="false">الدليل</button>
+<button role="tab" data-tab="learn" aria-selected="false">القواعد والتعلم</button><button role="tab" data-tab="ai" aria-selected="false">الذكاء الاصطناعي</button></nav></div></header>
+<main class="wrap">
+<section data-panel="web"><h1>افحص موقعك</h1><p>المواقع اللي تملكها أو عندك إذن صريح بفحصها فقط. الفحص قراءة وبهدوء، ما يستغل ثغرة ولا يخمّن كلمات مرور.</p>
+<div class="card"><label for="url">رابط الموقع</label><input id="url" class="ltr" placeholder="https://example.com">
+<div class="row"><button data-a="add" data-f="url">١. أضف الموقع</button><button data-a="verify" data-f="url">٢. تحقق من الملكية</button><button class="main" data-a="scan" data-f="url">٣. افحص</button><button data-a="deep" data-f="url">فحص عميق (حوالي ربع ساعة)</button><button data-a="practiceweb" data-f="url">تدريب: موقع ضعيف على جهازك</button></div></div></section>
+<section data-panel="host" hidden><h1>افحص جهازك</h1><p>ويندوز 10 و 11. يقرأ بدء التشغيل والمهام والخدمات والاتصالات والمسارات والإعدادات وملفات المجلدات المشبوهة، ويدور على علامات التجسس والتحكم عن بعد. ما يحذف ولا يوقف شي.</p>
+<div class="card"><div class="row"><button class="main" data-a="host" data-f="f">افحص الجهاز</button><button data-a="hostadmin" data-f="f">فحص كمدير (أدق)</button><button data-a="c2" data-f="f">حدّث قائمة C2</button></div></div>
+<div class="card"><h2>التنظيف</h2><p>ينقل الملفات للحجر ويحفظ الإعدادات قبل تغييرها، وكل شي ينسترجع. الحذف النهائي خطوة لحالها.</p>
+<label for="nums">أرقام الخطوات من آخر فحص</label><input id="nums" class="ltr" placeholder="1 3"><div class="row"><button class="main" data-a="clean" data-f="nums">نظّف المحدد</button><button data-a="cleanadmin" data-f="nums">نفّذ كمدير</button></div>
+<label for="code">رمز بند من المحجور</label><input id="code" class="ltr"><div class="row"><button data-a="quarantine" data-f="code">اعرض المحجور</button><button data-a="restore" data-f="code">استرجع</button><button data-a="purge" data-f="code">احذف نهائياً</button></div></div>
+<div class="card"><h2>ساحة تدريب</h2><p>عينات غير ضارة تتأكد بها أن الفحص والتنظيف يشتغلون.</p><div class="row"><button data-a="planthost" data-f="f">ازرع عينات</button><button data-a="unplant" data-f="f">أزل العينات</button></div></div></section>
+<section data-panel="files" hidden><h1>افحص ملف أو مجلد</h1><p>مثل برامج الحماية: البصمة، Microsoft Defender، نوع الملف الحقيقي، ومؤشرات البرمجيات الخبيثة. ما يشغّل الملف ولا يرفعه.</p>
+<div class="card"><label for="fp">المسار (اكتبه أو اختر مجلد)</label><input id="fp" class="ltr" placeholder="C:\Users\...\Downloads">
+<div class="row"><button class="main" data-a="files" data-f="fp">افحص</button><button data-browse="fp">اختر مجلد</button><button data-a="hashes" data-f="fp">حدّث البصمات</button><button data-a="practicefile" data-f="fp">عينة تدريب</button></div>
+<label for="fn">أرقام الملفات اللي تبي تحجرها</label><input id="fn" class="ltr" placeholder="1 2"><div class="row"><button data-a="clean" data-f="fn">احجر المحدد</button></div></div></section>
+<section data-panel="proj" hidden><h1>افحص مشروع</h1><p>قراءة لملفات الكود: أسرار، أنماط خطرة، ومكتبات فيها ثغرات. ما يشغّل ولا يعدّل.</p>
+<div class="card"><label for="pf">مجلد المشروع</label><input id="pf" class="ltr"><div class="row"><button class="main" data-a="project" data-f="pf">افحص الكود</button><button data-browse="pf">اختر المجلد</button><button data-a="libs" data-f="pf">ثغرات المكتبات</button></div>
+<label for="w">ابحث في الكود</label><input id="w"><div class="row"><button data-a="search" data-f="pf+w">ابحث</button></div></div></section>
+<section data-panel="guide" hidden><h1>دليل الهجمات والحماية</h1><p>كيف يصير الهجوم، كيف تكتشفه، وكيف تحمي نفسك.</p><div id="g"></div></section>
+<section data-panel="learn" hidden><h1>القواعد والتعلم</h1><p>كل ثغرة جديدة تنضاف كقاعدة، تنختبر، وما تتفعل إلا بموافقتك.</p>
+<div class="card"><h2>قواعد الفحص</h2><div class="row"><button class="main" data-a="rules" data-f="f">اعرض القواعد والمنتظرة</button></div>
+<label for="f">اسم ملف قاعدة من المنتظرة</label><input id="f" class="ltr" placeholder="example.json"><button data-a="approve" data-f="f">فعّل القاعدة</button></div>
+<div class="card"><h2>ثغرات مكتبات JavaScript</h2><p>قائمة عامة محدثة (retire.js). تنزلها، تشوف الجديد، ثم توافق.</p><div class="row"><button data-a="dbcheck" data-f="f">شيّك على الجديد</button><button data-a="dbapply" data-f="f">اعتمد الجديد</button></div></div></section>
+<section data-panel="ai" hidden><h1>الذكاء الاصطناعي (اختياري)</h1><p>الفحص يشتغل بدونه. الموديل يساعد فقط: يقترح قاعدة، يشرح النتائج، يكتب تقرير. ما يفحص ولا يشغل شي.</p>
+<div class="card"><h2>ربط موديل</h2><p id="model"></p>
+<div class="two"><label>المزود<input id="provider" class="ltr" list="providers" placeholder="openai"><datalist id="providers"><option>openai<option>anthropic<option>google<option>openrouter<option>ollama</datalist></label>
+<label>اسم الموديل<input id="mname" class="ltr"></label><label>رابط الـAPI (فاضي للمزودين المعروفين)<input id="base" class="ltr" placeholder="https://.../v1"></label>
+<label>نوع الـAPI<select id="kind"><option value="openai">متوافق مع OpenAI</option><option value="anthropic">Anthropic</option></select></label></div>
+<label>مفتاح الـAPI (ينحفظ خارج مجلد الأداة وما يدخل أي حزمة)<input id="key" type="password" class="ltr" autocomplete="off"></label>
+<div class="row"><button class="main" id="save">احفظ</button><button id="forget">افصل واحذف المفتاح</button></div></div>
+<div class="card"><h2>استخدمه</h2><label for="ask">وصف ثغرة جديدة (لاقتراح قاعدة)، أو سؤالك عن آخر تقرير</label><textarea id="ask" rows="5"></textarea>
+<div class="row"><button class="main" data-a="airule" data-f="ask">اقترح قاعدة</button><button data-a="aiexplain" data-f="ask">اشرح آخر تقرير</button></div></div></section>
+<div id="status"><span id="s" role="status"></span><button id="stop">إيقاف</button></div><div id="r" aria-live="polite"></div></main>
+<script>
+const T="__TOKEN__", $=id=>document.getElementById(id);
+const post=(path,body)=>fetch(path,{method:"POST",headers:{"X-Token":T,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());
+const ASK={apply:"يغير ملفات المشروع. متأكد؟",undo:"يغير ملفات المشروع. متأكد؟",verify:"تأكيد: هذا موقعك أو جهازك أو عندك إذن صريح بفحصه؟",approve:"قرأت القاعدة وتبي تفعلها؟",dbapply:"تعتمد قائمة الثغرات الجديدة؟",clean:"تأكيد التنظيف: قرأت الدليل لكل رقم اخترته؟",cleanadmin:"تأكيد: تبي تنفذ الخطوات المختارة كمدير؟",libs:"يرسل أسماء المكتبات وإصداراتها فقط إلى api.osv.dev. تكمل؟",hashes:"ينزل قائمة بصمات من bazaar.abuse.ch. تكمل؟",c2:"ينزل قائمة عناوين من feodotracker.abuse.ch. تكمل؟",purge:"حذف نهائي ما ينسترجع. متأكد؟",planthost:"يضيف ملفين غير ضارين وبند بدء تشغيل للتدريب. تكمل؟",airule:"بيتم إرسال الوصف للموديل وممكن يتحاسب عليه المزود. تكمل؟",aiexplain:"بيتم إرسال عناوين نتائج آخر تقرير (بدون رابط الموقع) للموديل. تكمل؟"};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));document.querySelectorAll("[data-panel]").forEach(x=>x.hidden=x.dataset.panel!==b.dataset.tab);$("r").textContent="";});
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
+function show(list){$("r").textContent="";for(const x of list){const c=el("div","card"),h=el("h2",x.ok?"ok":"",x.title);
+ if(x.severity){const names=["حرجة","عالية","متوسطة","منخفضة","معلومة"];c.append(el("span","badge s"+names.indexOf(x.severity),x.severity))}
+ c.append(h);if(x.counts){const d=el("div","sum");for(const [k,v,i] of x.counts)d.append(el("span","badge s"+i,k+" "+v));c.append(d)}
+ if(x.body)c.append(el("pre",x.code?"code":"",x.body));$("r").append(c)}}
+let working=false;
+async function go(a,field){if(working||(ASK[a]&&!confirm(ASK[a])))return;working=true;$("status").className="busy";$("s").textContent="شغال… قد ياخذ دقائق";$("r").textContent="";
+ const timer=setInterval(async()=>{const p=await post("/status",{});if(working&&p.text)$("s").textContent=p.text},1000);
+ const text=field.split("+").map(i=>$(i).value).join("\n");
+ try{show(await post("/run",{action:a,text}))}catch(e){show([{title:"انقطع الاتصال بالأداة، تأكد أن البرنامج شغال",ok:false}])}
+ finally{clearInterval(timer);working=false;$("status").className="";$("s").textContent=""}}
+document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>go(b.dataset.a,b.dataset.f));
+document.querySelectorAll("[data-browse]").forEach(b=>b.onclick=async()=>{const r=await post("/run",{action:"browse",text:""});if(r[0]&&r[0].path)$(b.dataset.browse).value=r[0].path;else show(r)});
+fetch("/asset/guide.json").then(r=>r.json()).then(list=>{for(const x of list){const c=el("div","card");c.append(el("h2","",x.name),el("pre","","كيف يصير: "+x.how+"\nكيف تكتشفه: "+x.detect+"\nالحماية: "+x.protect));$("g").append(c)}});
+$("stop").onclick=()=>post("/stop",{});
+function model(m){$("model").textContent=m?"متصل: "+m:"ما فيه موديل مربوط."}
+async function ai(body){const r=await post("/ai",body);model(r.model);$("key").value="";show([{title:r.message,ok:r.ok}])}
+$("save").onclick=()=>ai({op:"add",provider:$("provider").value,model:$("mname").value,base_url:$("base").value,kind:$("kind").value,key:$("key").value});
+$("forget").onclick=()=>{if(confirm("تفصل الموديل وتحذف مفتاحه المحفوظ؟"))ai({op:"forget"})};
+model("__MODEL__");
+</script></html>

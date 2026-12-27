@@ -1,0 +1,90 @@
+{
+ "agent": "مراجع التشفير",
+ "rules": [
+  {
+   "id": "https-redirect",
+   "severity": "عالية",
+   "title": "HTTP ما يحوّل إلى HTTPS",
+   "why": "كلمات المرور ممكن تنقرأ على الشبكة.",
+   "fix": "حوّل كل http إلى https.",
+   "check": {
+    "type": "no_https_redirect"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 301,
+     "headers": {
+      "location": "https://x/"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-319 · WSTG-CRYP-03"
+  },
+  {
+   "id": "cert-expiry",
+   "severity": "عالية",
+   "title": "شهادة التشفير قربت تنتهي",
+   "why": "الموقع بيطلع للزوار غير آمن.",
+   "fix": "جدّد الشهادة أو تأكد من التجديد التلقائي.",
+   "check": {
+    "type": "cert_days",
+    "min": 21
+   },
+   "test": {
+    "bad": {
+     "cert_days": 5
+    },
+    "good": {
+     "cert_days": 80
+    }
+   },
+   "ref": "CWE-298"
+  },
+  {
+   "id": "old-tls",
+   "severity": "متوسطة",
+   "title": "الخادم يقبل TLS قديم (1.0/1.1)",
+   "why": "بروتوكولات ضعيفة ملغاة.",
+   "fix": "اجعل أقل إصدار TLS 1.2.",
+   "check": {
+    "type": "old_tls"
+   },
+   "test": {
+    "bad": {
+     "old_tls": true
+    },
+    "good": {
+     "old_tls": false
+    }
+   },
+   "ref": "CWE-326 · WSTG-CRYP-01"
+  },
+  {
+   "id": "cert-invalid",
+   "severity": "حرجة",
+   "title": "شهادة التشفير غير صالحة",
+   "why": "اتصال الزوار ممكن يتنصت عليه.",
+   "fix": "ركّب شهادة صحيحة لنفس الدومين.",
+   "check": {
+    "type": "cert_invalid"
+   },
+   "test": {
+    "bad": {
+     "cert_invalid": "x"
+    },
+    "good": {
+     "cert_invalid": ""
+    }
+   },
+   "ref": "CWE-295"
+  }
+ ]
+}

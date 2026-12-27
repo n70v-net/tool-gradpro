@@ -1,0 +1,707 @@
+{
+ "agent": "مراجع الملفات المكشوفة",
+ "rules": [
+  {
+   "id": "htpasswd",
+   "severity": "حرجة",
+   "title": "ملف كلمات مرور Apache مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.htpasswd",
+    "regex": "(?m)^[\\w.-]+:(\\$apr1\\$|\\$2[aby]\\$|\\{SHA\\})"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "admin:$apr1$abc$def",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "htaccess",
+   "severity": "متوسطة",
+   "title": "ملف .htaccess مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.htaccess",
+    "regex": "(?mi)^\\s*(RewriteEngine|AuthType|Deny from)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "RewriteEngine On",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "ssh-key",
+   "severity": "حرجة",
+   "title": "مفتاح SSH خاص مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/id_rsa",
+    "regex": "PRIVATE KEY-----"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "-----BEGIN OPENSSH PRIVATE KEY-----",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "ssh-key2",
+   "severity": "حرجة",
+   "title": "مفتاح SSH خاص مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.ssh/id_rsa",
+    "regex": "PRIVATE KEY-----"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "-----BEGIN RSA PRIVATE KEY-----",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "aws",
+   "severity": "حرجة",
+   "title": "مفاتيح AWS مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.aws/credentials",
+    "regex": "aws_secret_access_key"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "[default]\naws_secret_access_key=x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "npmrc",
+   "severity": "حرجة",
+   "title": "رمز npm مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.npmrc",
+    "regex": "_auth(Token)?="
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "//registry/:_authToken=x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "env-bak",
+   "severity": "حرجة",
+   "title": "نسخة من ملف .env مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.env.bak",
+    "regex": "(?m)^[A-Z][A-Z0-9_]+="
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "KEY=1",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "env-backup",
+   "severity": "حرجة",
+   "title": "نسخة من ملف .env مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.env.backup",
+    "regex": "(?m)^[A-Z][A-Z0-9_]+="
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "KEY=1",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "vscode-sftp",
+   "severity": "حرجة",
+   "title": "إعدادات رفع VS Code مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.vscode/sftp.json",
+    "regex": "\\\"(password|host)\\\"\\s*:"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"host\":\"x\",\"password\":\"y\"}",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "config-json",
+   "severity": "عالية",
+   "title": "ملف إعدادات فيه أسرار",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/config.json",
+    "regex": "\\\"[^\\\"]*(password|secret|api_?key)[^\\\"]*\\\"\\s*:\\s*\\\"[^\\\"]+\\\""
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"db_password\":\"x\"}",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "tfstate",
+   "severity": "حرجة",
+   "title": "حالة Terraform مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/terraform.tfstate",
+    "regex": "\\\"terraform_version\\\""
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"terraform_version\":\"1.0\"}",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "web-config",
+   "severity": "عالية",
+   "title": "ملف web.config مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/web.config",
+    "regex": "<configuration"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<configuration></configuration>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "web-inf",
+   "severity": "عالية",
+   "title": "ملفات تطبيق Java مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/WEB-INF/web.xml",
+    "regex": "<web-app"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<web-app>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "composer",
+   "severity": "منخفضة",
+   "title": "قائمة مكتبات PHP مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/composer.lock",
+    "regex": "\\\"packages\\\""
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"packages\":[]}",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "dockerfile",
+   "severity": "متوسطة",
+   "title": "ملف Dockerfile مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/Dockerfile",
+    "regex": "(?m)^FROM\\s+\\S+"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "FROM ubuntu",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "compose-yaml",
+   "severity": "عالية",
+   "title": "ملف docker-compose مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/docker-compose.yaml",
+    "regex": "(?m)^services:"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "services:\n a:",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "bash-history",
+   "severity": "عالية",
+   "title": "سجل أوامر الطرفية مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.bash_history",
+    "regex": "(?m)^(sudo|cd|ssh|mysql|export) "
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "cd /var\nsudo su",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "idea",
+   "severity": "منخفضة",
+   "title": "إعدادات محرر البرمجة مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/.idea/workspace.xml",
+    "regex": "<project version"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<project version=\"4\">",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "laravel-log",
+   "severity": "عالية",
+   "title": "سجل أخطاء Laravel مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/storage/logs/laravel.log",
+    "regex": "\\[\\d{4}-\\d\\d-\\d\\d[^\\]]*\\] \\w+\\.(ERROR|INFO)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "[2026-01-01 10:00:00] local.ERROR: x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "wp-debug",
+   "severity": "عالية",
+   "title": "سجل أخطاء ووردبريس مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/wp-content/debug.log",
+    "regex": "PHP (Notice|Warning|Fatal)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "PHP Warning: x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "error-log",
+   "severity": "متوسطة",
+   "title": "سجل أخطاء مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/error.log",
+    "regex": "(\\[error\\]|PHP (Warning|Fatal)|Traceback)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "[error] x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "elmah",
+   "severity": "عالية",
+   "title": "سجل أخطاء ASP.NET مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/elmah.axd",
+    "regex": "Error Log for"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "Error Log for /",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "tar-backup",
+   "severity": "حرجة",
+   "title": "نسخة احتياطية مضغوطة مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/backup.tar.gz",
+    "regex": "^\\x1f"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "\u001fxx",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "site-zip",
+   "severity": "حرجة",
+   "title": "ملفات الموقع كاملة قابلة للتنزيل",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/site.zip",
+    "regex": "^PK\\x03\\x04"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "PK\u0003\u0004x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "www-zip",
+   "severity": "حرجة",
+   "title": "ملفات الموقع كاملة قابلة للتنزيل",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/www.zip",
+    "regex": "^PK\\x03\\x04"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "PK\u0003\u0004x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "db-sqlite",
+   "severity": "حرجة",
+   "title": "قاعدة البيانات قابلة للتنزيل",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له، وإذا فيه مفاتيح أو كلمات مرور فغيّرها.",
+   "ref": "CWE-538 · WSTG-CONF-04",
+   "check": {
+    "type": "path",
+    "path": "/db.sqlite3",
+    "regex": "^SQLite format 3"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "SQLite format 3\u0000",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   }
+  }
+ ]
+}

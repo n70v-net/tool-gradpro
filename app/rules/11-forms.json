@@ -1,0 +1,316 @@
+{
+ "agent": "مراجع النماذج والصفحات",
+ "rules": [
+  {
+   "id": "form-get-password",
+   "severity": "عالية",
+   "title": "كلمة المرور ترسل في الرابط (GET)",
+   "why": "تنحفظ في السجلات وتاريخ المتصفح.",
+   "fix": "خل النموذج method=post.",
+   "ref": "CWE-598 · WSTG-ATHN-01",
+   "check": {
+    "type": "form",
+    "kind": "get_password"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<form method=\"get\"><input type=\"password\" name=\"p\"></form>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<form method=\"post\"><input type=\"password\" name=\"p\"></form>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "form-no-method",
+   "severity": "منخفضة",
+   "title": "نموذج كلمة مرور بدون method (للمراجعة)",
+   "why": "لو ما اشتغل JavaScript يرسل المتصفح كلمة المرور في الرابط.",
+   "fix": "أضف method=\"post\" للنموذج حتى لو JavaScript يتولى الإرسال.",
+   "ref": "CWE-598",
+   "check": {
+    "type": "form",
+    "kind": "password_no_method"
+   },
+   "test": {
+    "bad": {
+     "body": "<form><input type=\"password\" name=\"p\"></form>"
+    },
+    "good": {
+     "body": "<form method=\"post\"><input type=\"password\" name=\"p\"></form>"
+    }
+   }
+  },
+  {
+   "id": "form-no-token",
+   "severity": "معلومة",
+   "title": "نموذج POST بدون رمز CSRF ظاهر (للمراجعة)",
+   "why": "إذا ما فيه حماية ثانية (SameSite أو فحص Origin) يمكن تزوير الطلب.",
+   "fix": "تأكد من حماية CSRF.",
+   "ref": "CWE-352 · WSTG-SESS-05",
+   "check": {
+    "type": "form",
+    "kind": "post_no_token"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<form method=\"post\"><input name=\"a\"></form>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<form method=\"post\"><input type=\"hidden\" name=\"csrf_token\"></form>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "form-other-host",
+   "severity": "عالية",
+   "title": "نموذج كلمة مرور يرسل لموقع ثاني",
+   "why": "بيانات الدخول تطلع من موقعك.",
+   "fix": "تأكد أن العنوان مقصود.",
+   "ref": "CWE-200",
+   "check": {
+    "type": "form",
+    "kind": "password_other_host"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<form method=\"post\" action=\"https://evil.test/x\"><input type=\"password\"></form>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<form method=\"post\" action=\"/login\"><input type=\"password\"></form>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "no-sri",
+   "severity": "منخفضة",
+   "title": "سكربت من موقع خارجي بدون integrity",
+   "why": "لو انخترق الموقع الخارجي يتنفذ كوده عندك.",
+   "fix": "أضف integrity و crossorigin أو استضف الملف عندك.",
+   "ref": "CWE-353",
+   "check": {
+    "type": "no_sri"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<script src=\"https://cdn.x/a.js\"></script>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<script src=\"https://cdn.x/a.js\" integrity=\"sha384-x\" crossorigin></script>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "reflected",
+   "severity": "عالية",
+   "title": "نص من الرابط يرجع للصفحة بدون ترميز (احتمال XSS)",
+   "why": "رابط مصمم ممكن يشغل سكربت عند الزائر. تأكد يدوياً.",
+   "fix": "رمّز المخرجات حسب مكانها وأضف CSP.",
+   "ref": "CWE-79 · WSTG-INPV-01",
+   "check": {
+    "type": "reflected"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html"
+     },
+     "body": "q=agt1<x\">",
+     "cookies": [],
+     "canary": "agt1<x\">"
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "content-type": "text/html"
+     },
+     "body": "q=agt1&lt;x&quot;&gt;",
+     "cookies": [],
+     "canary": "agt1<x\">"
+    }
+   }
+  },
+  {
+   "id": "probe-500",
+   "severity": "متوسطة",
+   "title": "قيمة غير متوقعة تسبب خطأ 500",
+   "why": "المدخلات ما تنفحص زين، وممكن وراها ثغرة أكبر.",
+   "fix": "افحص المدخل وارجع رسالة خطأ عادية.",
+   "ref": "CWE-20 · WSTG-ERRH-01",
+   "check": {
+    "type": "status",
+    "code": 500
+   },
+   "test": {
+    "bad": {
+     "status": 500,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "sql-probe",
+   "severity": "حرجة",
+   "title": "علامة تنصيص في المدخل كسرت استعلام قاعدة البيانات (احتمال SQL injection)",
+   "why": "يعني المدخل يدخل الاستعلام مباشرة.",
+   "fix": "استخدم استعلامات بمعاملات (parameterized).",
+   "ref": "CWE-89 · WSTG-INPV-05",
+   "check": {
+    "type": "body_match",
+    "regex": "SQL syntax.*(MySQL|MariaDB)|unterminated quoted string|SQLite3?::|sqlite3\\.OperationalError|PG::SyntaxError|ORA-01756|Unclosed quotation mark"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "You have an error in your SQL syntax; check MySQL",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   },
+   "probe": true
+  },
+  {
+   "id": "sourcemap-ref",
+   "severity": "معلومة",
+   "title": "تعليق في الصفحة فيه كلمة حساسة",
+   "why": "تعليقات المطورين يقرأها أي زائر.",
+   "fix": "احذفه من الإنتاج.",
+   "ref": "CWE-615 · WSTG-INFO-05",
+   "check": {
+    "type": "body_match",
+    "regex": "<!--[^>]{0,200}(TODO|FIXME|password|passwd|secret|api[_-]?key)[^>]{0,200}-->"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<!-- TODO password is x -->",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "internal-ip",
+   "severity": "معلومة",
+   "title": "عنوان شبكة داخلي ظاهر في الصفحة (للمراجعة)",
+   "why": "يكشف ترتيب شبكتك.",
+   "fix": "احذفه إذا ما هو مقصود.",
+   "ref": "CWE-200",
+   "check": {
+    "type": "body_match",
+    "regex": "(?<![\\d.])(10\\.\\d{1,3}|192\\.168|172\\.(1[6-9]|2\\d|3[01]))\\.\\d{1,3}\\.\\d{1,3}(?![\\d.])"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "db at 10.0.0.5",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "js-secret",
+   "severity": "حرجة",
+   "title": "مفتاح سري داخل ملف JavaScript",
+   "why": "أي زائر يقدر يستخدمه.",
+   "fix": "احذفه وغيّر المفتاح فوراً.",
+   "ref": "CWE-798",
+   "check": {
+    "type": "body_match",
+    "regex": "AKIA[0-9A-Z]{16}|GOCSPX-[\\w-]{20,}|gh[pousr]_\\w{36}|sk_live_\\w{20,}|sk-(proj-|ant-)?[A-Za-z0-9_-]{32,}|xox[bp]-\\d+-[\\w-]+|-----BEGIN (RSA |EC )?PRIVATE KEY-----"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "k='AKIAABCDEFGHIJKLMNOP'",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "k=1",
+     "cookies": []
+    }
+   },
+   "scripts": true
+  },
+  {
+   "id": "sourcemap",
+   "severity": "منخفضة",
+   "title": "ملف Source Map متاح",
+   "why": "يعرض الكود الأصلي مع التعليقات.",
+   "fix": "لا ترفع ملفات .map للإنتاج.",
+   "ref": "CWE-540",
+   "check": {
+    "type": "sourcemap"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"version\":3,\"sources\":[\"a.js\"]}",
+     "cookies": []
+    },
+    "good": {
+     "status": 404,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    }
+   }
+  }
+ ]
+}

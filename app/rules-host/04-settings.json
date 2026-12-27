@@ -1,0 +1,234 @@
+{
+ "agent": "مراجع الإعدادات",
+ "rules": [
+  {
+   "id": "defender-off",
+   "severity": "حرجة",
+   "title": "الحماية الفورية في Defender مطفية",
+   "why": "أو عندك مضاد ثاني، أو أحد طفاها.",
+   "fix": "شغّلها من Windows Security.",
+   "ref": "MITRE T1562.001",
+   "table": "system",
+   "match": {
+    "key": "^defender.realtime$",
+    "value": "^False$"
+   },
+   "test": {
+    "bad": {
+     "key": "defender.realtime",
+     "value": "False"
+    },
+    "good": {
+     "key": "defender.realtime",
+     "value": "True"
+    }
+   }
+  },
+  {
+   "id": "defender-exclusion",
+   "severity": "عالية",
+   "title": "فيه استثناء في Defender",
+   "why": "البرمجيات الخبيثة تضيف استثناءات عشان ما تنفحص.",
+   "fix": "احذف اللي ما أضفته.",
+   "ref": "MITRE T1562.001",
+   "table": "system",
+   "match": {
+    "key": "^defender.exclusion$"
+   },
+   "test": {
+    "bad": {
+     "key": "defender.exclusion",
+     "value": "C:\\\\"
+    },
+    "good": {
+     "key": "dns.server",
+     "value": "1.1.1.1"
+    }
+   }
+  },
+  {
+   "id": "firewall-off",
+   "severity": "عالية",
+   "title": "الجدار الناري مطفي في أحد الملفات",
+   "why": "الجهاز مكشوف.",
+   "fix": "شغّله.",
+   "ref": "CIS Windows",
+   "table": "system",
+   "match": {
+    "key": "^firewall\\.",
+    "value": "^(False|0)$"
+   },
+   "test": {
+    "bad": {
+     "key": "firewall.Public",
+     "value": "False"
+    },
+    "good": {
+     "key": "firewall.Public",
+     "value": "True"
+    }
+   }
+  },
+  {
+   "id": "proxy",
+   "severity": "عالية",
+   "title": "فيه وسيط (Proxy) مضبوط",
+   "why": "ممكن كل تصفحك يمر على أحد.",
+   "fix": "إذا ما أنت ضبطته: الإعدادات > الشبكة > الوكيل، وأطفئه.",
+   "ref": "MITRE T1557",
+   "table": "system",
+   "match": {
+    "key": "^proxy\\.(user|pac)$"
+   },
+   "test": {
+    "bad": {
+     "key": "proxy.user",
+     "value": "1.2.3.4:8080"
+    },
+    "good": {
+     "key": "proxy.winhttp",
+     "value": "Direct access"
+    }
+   }
+  },
+  {
+   "id": "hosts",
+   "severity": "متوسطة",
+   "title": "سطر مضاف في ملف hosts",
+   "why": "ممكن يحول مواقع (بنوك، تحديثات) لمكان ثاني.",
+   "fix": "راجع الأسطر واحذف الغريب.",
+   "ref": "MITRE T1565.001",
+   "table": "system",
+   "match": {
+    "key": "^hosts.entry$"
+   },
+   "test": {
+    "bad": {
+     "key": "hosts.entry",
+     "value": "1.2.3.4 bank.com"
+    },
+    "good": {
+     "key": "hosts.entry",
+     "value": "127.0.0.1 kubernetes.docker.internal"
+    }
+   },
+   "unless": {
+    "value": "^(127\\.0\\.0\\.1|::1)\\s+localhost|docker\\.internal"
+   }
+  },
+  {
+   "id": "portproxy",
+   "severity": "عالية",
+   "title": "فيه تحويل منافذ (portproxy)",
+   "why": "يستخدمه المهاجم للتنقل، ويستخدمه WSL أحياناً.",
+   "fix": "netsh interface portproxy show all ثم احذف اللي ما تعرفه.",
+   "ref": "MITRE T1090",
+   "table": "system",
+   "match": {
+    "key": "^portproxy$"
+   },
+   "test": {
+    "bad": {
+     "key": "portproxy",
+     "value": "0.0.0.0 80 1.2.3.4 80"
+    },
+    "good": {
+     "key": "dns.server",
+     "value": "8.8.8.8"
+    }
+   }
+  },
+  {
+   "id": "route",
+   "severity": "متوسطة",
+   "title": "مسار شبكة دائم مضاف",
+   "why": "ممكن يحول حركة معينة لجهاز ثاني.",
+   "fix": "route print، واحذف اللي ما تعرفه.",
+   "ref": "MITRE T1557",
+   "table": "system",
+   "match": {
+    "key": "^route.persistent$"
+   },
+   "test": {
+    "bad": {
+     "key": "route.persistent",
+     "value": "8.8.8.8/32 -> 192.168.1.66"
+    },
+    "good": {
+     "key": "dns.server",
+     "value": "8.8.8.8"
+    }
+   },
+   "unless": {
+    "value": "^0\\.0\\.0\\.0/0 "
+   }
+  },
+  {
+   "id": "rdp",
+   "severity": "متوسطة",
+   "title": "سطح المكتب البعيد (RDP) مفعّل",
+   "why": "هدف دائم لمحاولات الدخول.",
+   "fix": "أطفئه إذا ما تستخدمه.",
+   "ref": "MITRE T1021.001",
+   "table": "system",
+   "match": {
+    "key": "^rdp.enabled$",
+    "value": "^True$"
+   },
+   "test": {
+    "bad": {
+     "key": "rdp.enabled",
+     "value": "True"
+    },
+    "good": {
+     "key": "rdp.enabled",
+     "value": "False"
+    }
+   }
+  },
+  {
+   "id": "admins",
+   "severity": "معلومة",
+   "title": "حساب له صلاحية مدير",
+   "why": "تأكد إنك تعرف كل الحسابات.",
+   "fix": "احذف أو نزّل صلاحية الغريب.",
+   "ref": "MITRE T1136",
+   "table": "system",
+   "match": {
+    "key": "^admin.member$"
+   },
+   "test": {
+    "bad": {
+     "key": "admin.member",
+     "value": "PC\\x"
+    },
+    "good": {
+     "key": "user.enabled",
+     "value": "x"
+    }
+   }
+  },
+  {
+   "id": "ps-profile",
+   "severity": "متوسطة",
+   "title": "فيه ملف PowerShell يشتغل تلقائياً",
+   "why": "أوامر تتنفذ مع كل فتح.",
+   "fix": "افتحه واقرأه.",
+   "ref": "MITRE T1546.013",
+   "table": "system",
+   "match": {
+    "key": "^powershell.profile$"
+   },
+   "test": {
+    "bad": {
+     "key": "powershell.profile",
+     "value": "x.ps1"
+    },
+    "good": {
+     "key": "dns.server",
+     "value": "8.8.8.8"
+    }
+   }
+  }
+ ]
+}

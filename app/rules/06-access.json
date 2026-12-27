@@ -1,0 +1,92 @@
+{
+ "agent": "مراجع الوصول",
+ "rules": [
+  {
+   "id": "trace",
+   "severity": "متوسطة",
+   "title": "طرق HTTP خطرة معلنة (TRACE/PUT/DELETE)",
+   "why": "ممكن تسمح بتعديل أو كشف.",
+   "fix": "عطّل اللي ما تحتاجه.",
+   "check": {
+    "type": "methods",
+    "regex": "\\b(TRACE|PUT|DELETE)\\b"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "allow": "GET, TRACE"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "allow": "GET, HEAD"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-650 · WSTG-CONF-06"
+  },
+  {
+   "id": "cors-reflect",
+   "severity": "عالية",
+   "title": "CORS تقبل أي موقع مع الكوكيز",
+   "why": "موقع خبيث يقدر يقرأ بيانات المستخدم المسجل.",
+   "fix": "حدد المواقع المسموحة بالاسم.",
+   "check": {
+    "type": "cors_reflect"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "access-control-allow-origin": "https://scanner.invalid",
+      "access-control-allow-credentials": "true"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "access-control-allow-origin": "https://my.site"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-942 · WSTG-CLNT-07"
+  },
+  {
+   "id": "security-txt",
+   "severity": "معلومة",
+   "title": "ما فيه security.txt",
+   "why": "ما يعرف اللي يلقى ثغرة كيف يبلغك.",
+   "fix": "أضف /.well-known/security.txt",
+   "check": {
+    "type": "path_missing",
+    "path": "/.well-known/security.txt",
+    "regex": "(?mi)^Contact:"
+   },
+   "test": {
+    "bad": {
+     "status": 404,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "Contact: mailto:a@b.c",
+     "cookies": []
+    }
+   },
+   "ref": "RFC 9116"
+  }
+ ]
+}

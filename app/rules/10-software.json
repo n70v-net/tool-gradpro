@@ -1,0 +1,217 @@
+{
+ "agent": "مراجع الإصدارات القديمة",
+ "rules": [
+  {
+   "id": "php-eol",
+   "severity": "عالية",
+   "title": "إصدار PHP منتهي الدعم",
+   "why": "إصدار قديم أو منتهي الدعم ما توصله تحديثات أمنية. بعض التوزيعات ترقع بدون تغيير الرقم، فتأكد.",
+   "fix": "حدّث إلى إصدار مدعوم.",
+   "ref": "CWE-1104",
+   "check": {
+    "type": "header_match",
+    "header": "x-powered-by",
+    "regex": "PHP/([4-7]\\.|8\\.[01]\\b)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "x-powered-by": "PHP/7.4.3"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "x-powered-by": "PHP/8.4.1"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "apache-old",
+   "severity": "عالية",
+   "title": "إصدار Apache منتهي الدعم",
+   "why": "إصدار قديم أو منتهي الدعم ما توصله تحديثات أمنية. بعض التوزيعات ترقع بدون تغيير الرقم، فتأكد.",
+   "fix": "حدّث إلى إصدار مدعوم.",
+   "ref": "CWE-1104",
+   "check": {
+    "type": "header_match",
+    "header": "server",
+    "regex": "Apache/(1\\.|2\\.[0-3]\\.)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "server": "Apache/2.2.15"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "server": "Apache/2.4.62"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "apache-41773",
+   "severity": "حرجة",
+   "title": "Apache فيه ثغرة قراءة ملفات وتنفيذ أوامر",
+   "why": "الإصداران 2.4.49 و2.4.50 استغلت ثغرتهما فعلياً.",
+   "fix": "حدّث فوراً إلى 2.4.51 أو أحدث.",
+   "ref": "CVE-2021-41773 CVE-2021-42013",
+   "check": {
+    "type": "header_match",
+    "header": "server",
+    "regex": "Apache/2\\.4\\.(49|50)\\b"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "server": "Apache/2.4.49"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "server": "Apache/2.4.62"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "nginx-resolver",
+   "severity": "متوسطة",
+   "title": "nginx أقدم من 1.20.1",
+   "why": "إصدار قديم أو منتهي الدعم ما توصله تحديثات أمنية. بعض التوزيعات ترقع بدون تغيير الرقم، فتأكد.",
+   "fix": "حدّث إلى إصدار مدعوم.",
+   "ref": "CVE-2021-23017",
+   "check": {
+    "type": "header_match",
+    "header": "server",
+    "regex": "nginx/(0\\.|1\\.(\\d|1\\d)\\.|1\\.20\\.0\\b)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.18.0"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.26.2"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "iis-old",
+   "severity": "عالية",
+   "title": "إصدار IIS منتهي الدعم",
+   "why": "إصدار قديم أو منتهي الدعم ما توصله تحديثات أمنية. بعض التوزيعات ترقع بدون تغيير الرقم، فتأكد.",
+   "fix": "حدّث إلى إصدار مدعوم.",
+   "ref": "CWE-1104",
+   "check": {
+    "type": "header_match",
+    "header": "server",
+    "regex": "Microsoft-IIS/([1-8]\\.)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "server": "Microsoft-IIS/7.5"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "server": "Microsoft-IIS/10.0"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "openssl-old",
+   "severity": "عالية",
+   "title": "إصدار OpenSSL منتهي الدعم",
+   "why": "إصدار قديم أو منتهي الدعم ما توصله تحديثات أمنية. بعض التوزيعات ترقع بدون تغيير الرقم، فتأكد.",
+   "fix": "حدّث إلى إصدار مدعوم.",
+   "ref": "CWE-1104",
+   "check": {
+    "type": "header_match",
+    "header": "server",
+    "regex": "OpenSSL/(0\\.|1\\.)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "server": "Apache OpenSSL/1.0.2k"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "server": "Apache OpenSSL/3.0.13"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "wp-generator",
+   "severity": "منخفضة",
+   "title": "الموقع يعلن إصدار ووردبريس",
+   "why": "يسهل استهدافه.",
+   "fix": "أخف وسم generator وحدّث دائماً.",
+   "ref": "CWE-200 · WSTG-INFO-08",
+   "check": {
+    "type": "body_match",
+    "regex": "<meta name=\\\"generator\\\" content=\\\"WordPress [\\d.]+"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<meta name=\"generator\" content=\"WordPress 6.0\">",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   }
+  }
+ ]
+}

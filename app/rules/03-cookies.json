@@ -1,0 +1,95 @@
+{
+ "agent": "مراجع الكوكيز",
+ "rules": [
+  {
+   "id": "cookie-secure",
+   "severity": "متوسطة",
+   "title": "كوكيز بدون Secure",
+   "why": "تنرسل على اتصال غير مشفر.",
+   "fix": "أضف secure لكل كوكيز الجلسة.",
+   "check": {
+    "type": "cookie_missing",
+    "flag": "secure"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1; Path=/"
+     ]
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1; Path=/; Secure; HttpOnly; SameSite=Lax"
+     ]
+    }
+   },
+   "ref": "CWE-614 · WSTG-SESS-02"
+  },
+  {
+   "id": "cookie-httponly",
+   "severity": "متوسطة",
+   "title": "كوكيز بدون HttpOnly",
+   "why": "أي سكربت محقون يقدر يسرقها.",
+   "fix": "أضف httponly لكل كوكيز الجلسة.",
+   "check": {
+    "type": "cookie_missing",
+    "flag": "httponly"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1; Path=/"
+     ]
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1; Path=/; Secure; HttpOnly; SameSite=Lax"
+     ]
+    }
+   },
+   "ref": "CWE-1004 · WSTG-SESS-02"
+  },
+  {
+   "id": "cookie-samesite",
+   "severity": "متوسطة",
+   "title": "كوكيز بدون SameSite",
+   "why": "يسهل تزوير الطلبات (CSRF).",
+   "fix": "أضف samesite لكل كوكيز الجلسة.",
+   "check": {
+    "type": "cookie_missing",
+    "flag": "samesite"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1; Path=/"
+     ]
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1; Path=/; Secure; HttpOnly; SameSite=Lax"
+     ]
+    }
+   },
+   "ref": "CWE-1275 · WSTG-SESS-02"
+  }
+ ]
+}

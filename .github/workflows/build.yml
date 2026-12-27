@@ -1,0 +1,56 @@
+name: build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache-dependency-path: launcher/go.sum
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Tests on real Windows
+        run: python -X utf8 -m unittest discover -s tests -v
+      - name: Build the installer
+        shell: bash
+        run: ./build.sh
+      - name: Install silently and start the engine
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\FareeqFahs-Setup.exe -ArgumentList /S -Wait -PassThru
+          if ($p.ExitCode) { throw "setup failed" }
+          $c = Start-Process "$env:ProgramFiles\FareeqFahs\FareeqFahs.exe" -ArgumentList --check -Wait -PassThru
+          Get-Content "$env:LOCALAPPDATA\FareeqFahs\engine.log"
+          if (-not (Select-String -Path "$env:LOCALAPPDATA\FareeqFahs\engine.log" -Pattern "engine ok" -Quiet)) { throw "engine did not start" }
+      - name: SHA-256
+        shell: bash
+        run: cd dist && sha256sum FareeqFahs-Setup.exe | tee FareeqFahs-Setup.exe.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: dist/
+      - name: Build attestation
+        if: github.event_name != 'pull_request'
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/FareeqFahs-Setup.exe
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/FareeqFahs-Setup.exe dist/FareeqFahs-Setup.exe.sha256 --generate-notes

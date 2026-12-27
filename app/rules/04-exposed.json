@@ -1,0 +1,491 @@
+{
+ "agent": "مراجع الملفات المكشوفة",
+ "rules": [
+  {
+   "id": "git-head",
+   "severity": "حرجة",
+   "title": "مجلد git مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/.git/HEAD",
+    "regex": "^ref: refs/"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "ref: refs/heads/main",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "git-config",
+   "severity": "حرجة",
+   "title": "إعدادات git مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/.git/config",
+    "regex": "^\\[core\\]"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "[core]\n x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "env",
+   "severity": "حرجة",
+   "title": "ملف .env مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/.env",
+    "regex": "^[A-Z][A-Z0-9_]+="
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "DB_PASSWORD=x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "env-local",
+   "severity": "حرجة",
+   "title": "ملف إعدادات الإنتاج مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/.env.production",
+    "regex": "^[A-Z][A-Z0-9_]+="
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "KEY=x",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "svn",
+   "severity": "عالية",
+   "title": "مجلد svn مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/.svn/entries",
+    "regex": "^\\d+\\s"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "12\n",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "ds-store",
+   "severity": "منخفضة",
+   "title": "ملف .DS_Store مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/.DS_Store",
+    "regex": "Bud1"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "\u0000\u0000\u0000\u0001Bud1",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "sql-dump",
+   "severity": "حرجة",
+   "title": "نسخة قاعدة البيانات مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/dump.sql",
+    "regex": "(CREATE TABLE|INSERT INTO)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "CREATE TABLE u(a)",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "sql-backup",
+   "severity": "حرجة",
+   "title": "نسخة قاعدة البيانات مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/backup.sql",
+    "regex": "(CREATE TABLE|INSERT INTO)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "INSERT INTO u VALUES(1)",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "zip-backup",
+   "severity": "حرجة",
+   "title": "نسخة احتياطية مضغوطة مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/backup.zip",
+    "regex": "^PK\\x03\\x04"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "PK\u0003\u0004xx",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "sqlite",
+   "severity": "حرجة",
+   "title": "ملف قاعدة SQLite مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/database.sqlite3",
+    "regex": "^SQLite format 3"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "SQLite format 3\u0000",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "compose",
+   "severity": "عالية",
+   "title": "ملف docker-compose مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/docker-compose.yml",
+    "regex": "(?m)^services:"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "services:\n a:",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "wp-backup",
+   "severity": "حرجة",
+   "title": "نسخة إعدادات ووردبريس مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/wp-config.php.bak",
+    "regex": "DB_PASSWORD"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "define('DB_PASSWORD','x')",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "phpinfo",
+   "severity": "عالية",
+   "title": "صفحة phpinfo مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/phpinfo.php",
+    "regex": "PHP Version"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<h1>PHP Version 8</h1>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "server-status",
+   "severity": "متوسطة",
+   "title": "صفحة حالة Apache مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/server-status",
+    "regex": "Apache Server Status"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<h1>Apache Server Status</h1>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "actuator",
+   "severity": "عالية",
+   "title": "واجهة إدارة Spring مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/actuator/env",
+    "regex": "\\\"propertySources\\\""
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"propertySources\":[]}",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "openapi",
+   "severity": "معلومة",
+   "title": "توثيق الواجهة البرمجية مفتوح للعامة",
+   "why": "يعطي خريطة كل المسارات.",
+   "fix": "اقفله في الإنتاج إذا ما تحتاجه.",
+   "check": {
+    "type": "path",
+    "path": "/openapi.json",
+    "regex": "\\\"openapi\\\"\\s*:"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"openapi\":\"3.1\"}",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "package-json",
+   "severity": "منخفضة",
+   "title": "package.json مكشوف",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/package.json",
+    "regex": "\\\"dependencies\\\""
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "{\"dependencies\":{}}",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  },
+  {
+   "id": "requirements",
+   "severity": "منخفضة",
+   "title": "قائمة مكتبات بايثون مكشوفة",
+   "why": "ملف داخلي متاح لأي زائر.",
+   "fix": "احذفه من مجلد الموقع أو امنع الوصول له من الخادم، وإذا فيه مفاتيح فغيّرها.",
+   "check": {
+    "type": "path",
+    "path": "/requirements.txt",
+    "regex": "(?m)^[\\w-]+==\\d"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "flask==1.0",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<!doctype html><html>not found</html>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-538 · WSTG-CONF-04"
+  }
+ ]
+}

@@ -1,0 +1,209 @@
+{
+ "agent": "مراجع التحصين",
+ "rules": [
+  {
+   "id": "uac-off",
+   "severity": "عالية",
+   "title": "التحكم بحساب المستخدم (UAC) مطفي",
+   "why": "أي برنامج ياخذ صلاحية مدير بدون ما يسألك.",
+   "fix": "ارفع شريط UAC من لوحة التحكم.",
+   "ref": "CIS Windows 2.3.17",
+   "table": "system",
+   "match": {
+    "key": "^uac\\.enabled$",
+    "value": "^False$"
+   },
+   "test": {
+    "bad": {
+     "key": "uac.enabled",
+     "value": "False"
+    },
+    "good": {
+     "key": "uac.enabled",
+     "value": "True"
+    }
+   }
+  },
+  {
+   "id": "smb1",
+   "severity": "عالية",
+   "title": "بروتوكول SMBv1 القديم مفعّل",
+   "why": "استغلته برمجيات الفدية (WannaCry).",
+   "fix": "أطفئه من «ميزات ويندوز».",
+   "ref": "CVE-2017-0144",
+   "table": "system",
+   "match": {
+    "key": "^smb1\\.enabled$",
+    "value": "^True$"
+   },
+   "test": {
+    "bad": {
+     "key": "smb1.enabled",
+     "value": "True"
+    },
+    "good": {
+     "key": "smb1.enabled",
+     "value": "False"
+    }
+   }
+  },
+  {
+   "id": "guest",
+   "severity": "متوسطة",
+   "title": "حساب الضيف مفعّل",
+   "why": "دخول بدون كلمة مرور.",
+   "fix": "net user guest /active:no",
+   "ref": "CIS Windows 2.3.1",
+   "table": "system",
+   "match": {
+    "key": "^guest\\.enabled$",
+    "value": "^True$"
+   },
+   "test": {
+    "bad": {
+     "key": "guest.enabled",
+     "value": "True"
+    },
+    "good": {
+     "key": "guest.enabled",
+     "value": "False"
+    }
+   }
+  },
+  {
+   "id": "updates-old",
+   "severity": "عالية",
+   "title": "ما نزل تحديث لويندوز من أكثر من 60 يوم",
+   "why": "ثغرات معروفة بدون ترقيع.",
+   "fix": "الإعدادات ثم Windows Update.",
+   "ref": "MITRE M1051",
+   "table": "system",
+   "match": {
+    "key": "^update\\.age_days$",
+    "value": "^(6\\d|[7-9]\\d|\\d{3,})$"
+   },
+   "test": {
+    "bad": {
+     "key": "update.age_days",
+     "value": "120"
+    },
+    "good": {
+     "key": "update.age_days",
+     "value": "12"
+    }
+   }
+  },
+  {
+   "id": "wdigest",
+   "severity": "حرجة",
+   "title": "ويندوز يحتفظ بكلمة المرور بنص صريح (WDigest)",
+   "why": "يفعّلها المهاجم عشان يسرق كلمات المرور.",
+   "fix": "اجعل UseLogonCredential = 0 وغيّر كلمة مرورك.",
+   "ref": "MITRE T1112",
+   "table": "system",
+   "match": {
+    "key": "^wdigest\\.cleartext$",
+    "value": "^True$"
+   },
+   "test": {
+    "bad": {
+     "key": "wdigest.cleartext",
+     "value": "True"
+    },
+    "good": {
+     "key": "wdigest.cleartext",
+     "value": "False"
+    }
+   }
+  },
+  {
+   "id": "lsa-package",
+   "severity": "متوسطة",
+   "title": "حزمة أمان غير معتادة في LSA",
+   "why": "مكتبة تشوف كلمات المرور وقت الدخول.",
+   "fix": "تأكد من مصدرها قبل أي تغيير.",
+   "ref": "MITRE T1547.005",
+   "table": "system",
+   "match": {
+    "key": "^lsa\\.package$",
+    "value": "^(?!(kerberos|msv1_0|schannel|wdigest|tspkg|pku2u|cloudap|livessp|negoexts)$).+"
+   },
+   "test": {
+    "bad": {
+     "key": "lsa.package",
+     "value": "mimilib"
+    },
+    "good": {
+     "key": "lsa.package",
+     "value": "kerberos"
+    }
+   }
+  },
+  {
+   "id": "unquoted-service",
+   "severity": "متوسطة",
+   "title": "خدمة مسارها فيه مسافات بدون تنصيص",
+   "why": "يقدر برنامج يحط ملف في الطريق ويشتغل بصلاحية النظام.",
+   "fix": "ضع المسار بين علامتي تنصيص أو حدّث البرنامج.",
+   "ref": "CWE-428",
+   "table": "system",
+   "match": {
+    "key": "^service\\.unquoted$"
+   },
+   "test": {
+    "bad": {
+     "key": "service.unquoted",
+     "value": "x: C:\\A B\\x.exe"
+    },
+    "good": {
+     "key": "dns.server",
+     "value": "8.8.8.8"
+    }
+   }
+  },
+  {
+   "id": "defender-detection",
+   "severity": "عالية",
+   "title": "Defender مسك تهديدات خلال آخر 30 يوم",
+   "why": "تأكد أنها انحذفت فعلاً.",
+   "fix": "Windows Security ثم سجل الحماية، وشغّل فحص كامل.",
+   "ref": "Microsoft Defender",
+   "table": "system",
+   "match": {
+    "key": "^defender\\.detection$"
+   },
+   "test": {
+    "bad": {
+     "key": "defender.detection",
+     "value": "2026-01-01 file:x"
+    },
+    "good": {
+     "key": "dns.server",
+     "value": "8.8.8.8"
+    }
+   }
+  },
+  {
+   "id": "bits-job",
+   "severity": "متوسطة",
+   "title": "مهمة تنزيل في الخلفية (BITS)",
+   "why": "تستخدم لتنزيل برمجيات خبيثة بهدوء. تحديثات سليمة تستخدمها أيضاً.",
+   "fix": "راجع العنوان المصدر.",
+   "ref": "MITRE T1197",
+   "table": "system",
+   "match": {
+    "key": "^bits\\.job$"
+   },
+   "test": {
+    "bad": {
+     "key": "bits.job",
+     "value": "x: http://1.2.3.4/a.exe"
+    },
+    "good": {
+     "key": "dns.server",
+     "value": "8.8.8.8"
+    }
+   }
+  }
+ ]
+}

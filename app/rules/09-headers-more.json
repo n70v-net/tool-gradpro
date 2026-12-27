@@ -1,0 +1,252 @@
+{
+ "agent": "مراجع رؤوس الحماية",
+ "rules": [
+  {
+   "id": "csp-wildcard",
+   "severity": "متوسطة",
+   "title": "CSP تسمح بسكربتات من أي مكان",
+   "why": "تفقد فايدتها ضد XSS.",
+   "fix": "حدد المصادر بالاسم.",
+   "ref": "CWE-693",
+   "check": {
+    "type": "header_match",
+    "header": "content-security-policy",
+    "regex": "(script-src|default-src)[^;]*(\\s\\*(\\s|;|$)|\\shttps:(\\s|;|$)|\\sdata:)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "content-security-policy": "script-src *"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "content-security-policy": "script-src 'self'"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "csp-base",
+   "severity": "منخفضة",
+   "title": "CSP بدون base-uri",
+   "why": "وسم base محقون يقدر يغير مصدر الملفات.",
+   "fix": "أضف base-uri 'self'",
+   "ref": "CWE-693",
+   "check": {
+    "type": "header_match",
+    "header": "content-security-policy",
+    "regex": "^(?!.*base-uri)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "content-security-policy": "default-src 'self'"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "content-security-policy": "default-src 'self'; base-uri 'self'"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "hsts-short",
+   "severity": "منخفضة",
+   "title": "مدة HSTS قصيرة (أقل من 6 شهور)",
+   "why": "الحماية تنتهي بسرعة.",
+   "fix": "اجعلها 31536000 بعد ما تتأكد أن كل شي https.",
+   "ref": "CWE-319 · WSTG-CONF-07",
+   "check": {
+    "type": "header_match",
+    "header": "strict-transport-security",
+    "regex": "max-age=(\\d{1,6}|1[0-4]\\d{6})(\\D|$)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "strict-transport-security": "max-age=86400"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "strict-transport-security": "max-age=31536000"
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "aspnet-version",
+   "severity": "منخفضة",
+   "title": "إصدار ASP.NET معلن",
+   "why": "يسهل البحث عن ثغراته.",
+   "fix": "أطفئ enableVersionHeader.",
+   "ref": "CWE-200",
+   "check": {
+    "type": "header_match",
+    "header": "x-aspnet-version",
+    "regex": "\\d"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "x-aspnet-version": "4.0.30319"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "x-aspnet-version": ""
+     },
+     "body": "",
+     "cookies": []
+    }
+   }
+  },
+  {
+   "id": "cache-cookie",
+   "severity": "منخفضة",
+   "title": "صفحة تضبط كوكيز وممكن تنحفظ في الذاكرة المؤقتة",
+   "why": "وسيط أو جهاز مشترك ممكن يحتفظ ببيانات جلسة.",
+   "fix": "أضف Cache-Control: no-store لصفحات الحساب.",
+   "ref": "CWE-525 · WSTG-ATHN-06",
+   "check": {
+    "type": "cookie_page_cached"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1"
+     ]
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "cache-control": "no-store"
+     },
+     "body": "",
+     "cookies": [
+      "sid=1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "samesite-none",
+   "severity": "متوسطة",
+   "title": "كوكيز SameSite=None بدون Secure",
+   "why": "المتصفحات ترفضها أو ترسلها مكشوفة.",
+   "fix": "أضف Secure.",
+   "ref": "CWE-614",
+   "check": {
+    "type": "cookie_regex",
+    "regex": "(?i)^(?!.*;\\s*secure).*samesite=none"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "a=1; SameSite=None"
+     ]
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "a=1; SameSite=None; Secure"
+     ]
+    }
+   }
+  },
+  {
+   "id": "cookie-domain",
+   "severity": "معلومة",
+   "title": "كوكيز الجلسة مشتركة مع كل النطاقات الفرعية",
+   "why": "أي موقع فرعي مخترق يقدر يقرأها.",
+   "fix": "احذف Domain إلا إذا تحتاجه.",
+   "ref": "CWE-1275",
+   "check": {
+    "type": "cookie_regex",
+    "regex": "(?i)(sess|sid|token|auth)[^=]*=.*;\\s*domain="
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1; Domain=x.com"
+     ]
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [
+      "sid=1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "cors-null",
+   "severity": "عالية",
+   "title": "CORS تثق بالمصدر null",
+   "why": "صفحات معزولة خبيثة تقدر تقرأ الردود.",
+   "fix": "لا تسمح بـ null.",
+   "ref": "CWE-942 · WSTG-CLNT-07",
+   "check": {
+    "type": "header_match",
+    "header": "access-control-allow-origin",
+    "regex": "^null$"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "access-control-allow-origin": "null"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "access-control-allow-origin": "https://my.site"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "null_origin": true
+  }
+ ]
+}

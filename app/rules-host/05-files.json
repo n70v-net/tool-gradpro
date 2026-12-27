@@ -1,0 +1,68 @@
+{
+ "agent": "مراجع الملفات",
+ "rules": [
+  {
+   "id": "double-ext",
+   "severity": "حرجة",
+   "title": "ملف بامتدادين يتنكر كمستند",
+   "why": "مثل فاتورة.pdf.exe",
+   "fix": "لا تفتحه، احذفه بعد ما تتأكد.",
+   "ref": "MITRE T1036.007",
+   "table": "files",
+   "match": {
+    "name": "(?i)\\.(pdf|docx?|xlsx?|jpe?g|png|txt|mp4)\\.(exe|scr|bat|cmd|ps1|vbs|js|jse|hta)$"
+   },
+   "test": {
+    "bad": {
+     "name": "invoice.pdf.exe"
+    },
+    "good": {
+     "name": "setup.exe"
+    }
+   }
+  },
+  {
+   "id": "new-unsigned",
+   "severity": "متوسطة",
+   "title": "برنامج جديد بدون توقيع في مجلد يكثر فيه الإسقاط (آخر 45 يوم)",
+   "why": "للمراجعة. ألعاب وأدوات كثيرة تطلع هنا.",
+   "fix": "احذف اللي ما تعرفه بعد فحصه.",
+   "ref": "MITRE T1204",
+   "table": "files",
+   "match": {
+    "signed": "^unsigned$",
+    "extension": "^\\.(exe|scr)$"
+   },
+   "test": {
+    "bad": {
+     "signed": "unsigned",
+     "extension": ".exe"
+    },
+    "good": {
+     "signed": "signed",
+     "extension": ".exe"
+    }
+   }
+  },
+  {
+   "id": "script-temp",
+   "severity": "متوسطة",
+   "title": "سكربت في مجلد البيانات أو المؤقت",
+   "why": "يستخدم كمشغل لبرمجية ثانية.",
+   "fix": "افتحه بالمفكرة (لا تشغله) وشوف وش فيه.",
+   "ref": "MITRE T1059.005",
+   "table": "files",
+   "match": {
+    "extension": "^\\.(vbs|jse|hta)$"
+   },
+   "test": {
+    "bad": {
+     "extension": ".vbs"
+    },
+    "good": {
+     "extension": ".exe"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+{
+ "agent": "مراجع محتوى الصفحة",
+ "rules": [
+  {
+   "id": "mixed",
+   "severity": "متوسطة",
+   "title": "محتوى يتحمل بـ http داخل صفحة مشفرة",
+   "why": "ممكن يتبدل في الطريق.",
+   "fix": "حمّله بـ https.",
+   "check": {
+    "type": "body_match",
+    "regex": "<(script|link|iframe|img)[^>]+(src|href)=[\\\"']http://(?!localhost|127\\.)"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<script src=\"http://cdn.x/a.js\"></script>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-319"
+  },
+  {
+   "id": "form-http",
+   "severity": "عالية",
+   "title": "نموذج يرسل بدون تشفير",
+   "why": "البيانات المدخلة تنقرأ.",
+   "fix": "اجعل الإرسال https.",
+   "check": {
+    "type": "body_match",
+    "regex": "<form[^>]+action=[\\\"']http://"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<form action=\"http://x/login\">",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-319"
+  },
+  {
+   "id": "dir-list",
+   "severity": "متوسطة",
+   "title": "عرض محتويات المجلد مفعّل",
+   "why": "يكشف أسماء كل الملفات.",
+   "fix": "عطّل directory listing.",
+   "check": {
+    "type": "body_match",
+    "regex": "<title>Index of /"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<title>Index of /</title>",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-548 · WSTG-CONF-04"
+  },
+  {
+   "id": "errors",
+   "severity": "عالية",
+   "title": "رسائل أخطاء داخلية ظاهرة للزائر",
+   "why": "تكشف الكود وقاعدة البيانات.",
+   "fix": "أخف التفاصيل واكتبها في السجل فقط.",
+   "check": {
+    "type": "body_match",
+    "regex": "Traceback \\(most recent call last\\)|Fatal error:.*on line \\d+|SQL syntax.*MySQL|ORA-\\d{5}"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "Traceback (most recent call last)",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-209 · WSTG-ERRH-01"
+  },
+  {
+   "id": "secret-page",
+   "severity": "حرجة",
+   "title": "مفتاح سري ظاهر في الصفحة",
+   "why": "أي زائر يقدر يستخدمه.",
+   "fix": "احذفه وغيّر المفتاح فوراً.",
+   "check": {
+    "type": "body_match",
+    "regex": "AKIA[0-9A-Z]{16}|GOCSPX-[\\w-]{20,}|gh[pousr]_\\w{36}|sk_live_\\w{20,}|-----BEGIN (RSA |EC )?PRIVATE KEY-----"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "AKIAABCDEFGHIJKLMNOP",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<p>ok</p>",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-798"
+  },
+  {
+   "id": "blank-target",
+   "severity": "معلومة",
+   "title": "رابط خارجي بنافذة جديدة بدون noopener",
+   "why": "المتصفحات القديمة تسمح للصفحة الثانية تتحكم بالأولى.",
+   "fix": "أضف rel=\"noopener\".",
+   "check": {
+    "type": "body_match",
+    "regex": "<a(?![^>]*rel=[\\\"'][^\\\"']*noopener)[^>]*target=[\\\"']_blank[\\\"'][^>]*href=[\\\"']https?://"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "<a target=\"_blank\" href=\"https://x\">",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "<a rel=\"noopener\" target=\"_blank\" href=\"https://x\">",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-1022"
+  }
+ ]
+}

@@ -1,0 +1,67 @@
+{
+ "agent": "مراجع الدومين والبريد",
+ "rules": [
+  {
+   "id": "spf",
+   "severity": "منخفضة",
+   "title": "ما فيه سجل SPF للدومين",
+   "why": "أي أحد يقدر يرسل بريد باسم دومينك.",
+   "fix": "أضف TXT مثل: v=spf1 -all إذا ما ترسل بريد منه.",
+   "ref": "CWE-290",
+   "check": {
+    "type": "dns_missing",
+    "name": "{domain}",
+    "regex": "(?i)^v=spf1"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [],
+     "txt": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [],
+     "txt": [
+      "v=spf1 -all"
+     ]
+    }
+   }
+  },
+  {
+   "id": "dmarc",
+   "severity": "منخفضة",
+   "title": "ما فيه سجل DMARC",
+   "why": "الرسائل المزورة باسمك ما تنرفض.",
+   "fix": "أضف TXT باسم _dmarc قيمته: v=DMARC1; p=quarantine",
+   "ref": "CWE-290",
+   "check": {
+    "type": "dns_missing",
+    "name": "_dmarc.{domain}",
+    "regex": "(?i)^v=DMARC1"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [],
+     "txt": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": [],
+     "txt": [
+      "v=DMARC1; p=reject"
+     ]
+    }
+   }
+  }
+ ]
+}

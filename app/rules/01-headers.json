@@ -1,0 +1,265 @@
+{
+ "agent": "مراجع رؤوس الحماية",
+ "rules": [
+  {
+   "id": "hsts",
+   "severity": "متوسطة",
+   "title": "HSTS غير مفعّل",
+   "why": "المتصفح ممكن يتصل بدون تشفير أول مرة.",
+   "fix": "أضف Strict-Transport-Security: max-age=31536000",
+   "check": {
+    "type": "header_absent",
+    "header": "strict-transport-security"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "strict-transport-security": "max-age=1"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-319 · WSTG-CONF-07"
+  },
+  {
+   "id": "csp",
+   "severity": "متوسطة",
+   "title": "ما فيه Content-Security-Policy",
+   "why": "تقلل ضرر حقن السكربتات (XSS).",
+   "fix": "أضف CSP تبدأ بـ default-src 'self'",
+   "check": {
+    "type": "header_absent",
+    "header": "content-security-policy"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "content-security-policy": "default-src 'self'"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-693 · WSTG-CONF-12"
+  },
+  {
+   "id": "nosniff",
+   "severity": "منخفضة",
+   "title": "X-Content-Type-Options ناقص",
+   "why": "المتصفح ممكن يخمن نوع الملف وينفذه.",
+   "fix": "أضف X-Content-Type-Options: nosniff",
+   "check": {
+    "type": "header_absent",
+    "header": "x-content-type-options"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "x-content-type-options": "nosniff"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-693 · OWASP Secure Headers"
+  },
+  {
+   "id": "frame",
+   "severity": "متوسطة",
+   "title": "الصفحة تنعرض داخل إطار موقع ثاني",
+   "why": "يسمح بخداع النقر (clickjacking).",
+   "fix": "أضف frame-ancestors 'none' في CSP أو X-Frame-Options: DENY",
+   "check": {
+    "type": "frameable"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "x-frame-options": "DENY"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-1021 · WSTG-CLNT-09"
+  },
+  {
+   "id": "referrer",
+   "severity": "منخفضة",
+   "title": "Referrer-Policy ناقصة",
+   "why": "روابط فيها بيانات ممكن تتسرب لمواقع خارجية.",
+   "fix": "أضف Referrer-Policy: strict-origin-when-cross-origin",
+   "check": {
+    "type": "header_absent",
+    "header": "referrer-policy"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "referrer-policy": "no-referrer"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-200 · OWASP Secure Headers"
+  },
+  {
+   "id": "permissions",
+   "severity": "معلومة",
+   "title": "Permissions-Policy ناقصة",
+   "why": "تقفل الكاميرا والمايك والموقع لو ما تحتاجها.",
+   "fix": "أضف Permissions-Policy: camera=(), microphone=(), geolocation=()",
+   "check": {
+    "type": "header_absent",
+    "header": "permissions-policy"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {},
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "permissions-policy": "camera=()"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "OWASP Secure Headers"
+  },
+  {
+   "id": "csp-unsafe",
+   "severity": "متوسطة",
+   "title": "CSP تسمح بـ unsafe-inline أو unsafe-eval للسكربتات",
+   "why": "تلغي أغلب حماية CSP من XSS.",
+   "fix": "استخدم hash أو nonce.",
+   "check": {
+    "type": "header_match",
+    "header": "content-security-policy",
+    "regex": "(script-src|default-src)[^;]*'unsafe-(inline|eval)'"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "content-security-policy": "script-src 'unsafe-inline'"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "content-security-policy": "script-src 'self'"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-693"
+  },
+  {
+   "id": "server-version",
+   "severity": "منخفضة",
+   "title": "الخادم يعلن رقم إصداره",
+   "why": "يساعد المهاجم يعرف نوع وإصدار البرنامج ويبحث عن ثغراته.",
+   "fix": "أخف رقم الإصدار من إعدادات الخادم أو الوسيط.",
+   "check": {
+    "type": "header_match",
+    "header": "server",
+    "regex": "/\\d+\\.\\d+"
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "server": "nginx/1.18.0"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "server": "nginx"
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-200 · WSTG-INFO-02"
+  },
+  {
+   "id": "powered-by",
+   "severity": "منخفضة",
+   "title": "الموقع يعلن التقنية المستخدمة (X-Powered-By)",
+   "why": "يساعد المهاجم يعرف نوع وإصدار البرنامج ويبحث عن ثغراته.",
+   "fix": "أخف رقم الإصدار من إعدادات الخادم أو الوسيط.",
+   "check": {
+    "type": "header_match",
+    "header": "x-powered-by",
+    "regex": "."
+   },
+   "test": {
+    "bad": {
+     "status": 200,
+     "headers": {
+      "x-powered-by": "PHP/7.4"
+     },
+     "body": "",
+     "cookies": []
+    },
+    "good": {
+     "status": 200,
+     "headers": {
+      "x-powered-by": ""
+     },
+     "body": "",
+     "cookies": []
+    }
+   },
+   "ref": "CWE-200 · WSTG-INFO-08"
+  }
+ ]
+}

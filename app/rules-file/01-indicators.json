@@ -1,0 +1,347 @@
+{
+ "agent": "مراجع الملفات",
+ "rules": [
+  {
+   "id": "practice-marker",
+   "severity": "حرجة",
+   "types": [
+    "any"
+   ],
+   "title": "عينة تدريب فريق الفحص",
+   "why": "ملف تدريب غير ضار.",
+   "fix": "احجره عشان تجرب الاسترجاع.",
+   "ref": "practice",
+   "patterns": [
+    "FAREEQ-FAHS-PRACTICE-SAMPLE"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "FAREEQ-FAHS-PRACTICE-SAMPLE",
+    "good": "hello"
+   }
+  },
+  {
+   "id": "eicar",
+   "severity": "حرجة",
+   "types": [
+    "any"
+   ],
+   "title": "ملف اختبار مضادات الفيروسات (EICAR)",
+   "why": "ملف قياسي غير ضار لتجربة برامج الحماية.",
+   "fix": "احذفه بعد التجربة.",
+   "ref": "EICAR",
+   "patterns": [
+    "EICAR-STANDARD-ANTIVIRUS-TEST-FILE"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "EICAR-STANDARD-ANTIVIRUS-TEST-FILE",
+    "good": "hello"
+   }
+  },
+  {
+   "id": "process-injection",
+   "severity": "عالية",
+   "types": [
+    "pe"
+   ],
+   "title": "يستورد دوال حقن العمليات",
+   "why": "يقدر يدس كود داخل برنامج ثاني.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1055",
+   "patterns": [
+    "VirtualAllocEx",
+    "WriteProcessMemory",
+    "CreateRemoteThread|NtCreateThreadEx|QueueUserAPC"
+   ],
+   "min": 3,
+   "test": {
+    "bad": "VirtualAllocEx WriteProcessMemory CreateRemoteThread",
+    "good": "CreateFileW"
+   }
+  },
+  {
+   "id": "keylogger",
+   "severity": "عالية",
+   "types": [
+    "pe",
+    "script"
+   ],
+   "title": "يقرأ ضغطات لوحة المفاتيح ويرسل للنت",
+   "why": "سلوك برامج التجسس.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1056.001",
+   "patterns": [
+    "GetAsyncKeyState|SetWindowsHookEx[AW]?",
+    "GetForegroundWindow",
+    "InternetOpen|WinHttpOpen|HttpSendRequest|api\\.telegram\\.org|discord(app)?\\.com/api/webhooks|smtp"
+   ],
+   "min": 3,
+   "test": {
+    "bad": "GetAsyncKeyState GetForegroundWindow WinHttpOpen",
+    "good": "GetForegroundWindow"
+   }
+  },
+  {
+   "id": "cred-theft",
+   "severity": "حرجة",
+   "types": [
+    "pe",
+    "script"
+   ],
+   "title": "يبحث عن كلمات المرور المحفوظة",
+   "why": "يقرأ مخازن المتصفحات أو ذاكرة ويندوز.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1555 T1003",
+   "patterns": [
+    "sekurlsa::|lsadump::|MiniDumpWriteDump.{0,200}lsass",
+    "\\\\User Data\\\\Default\\\\Login Data.{0,4000}(CryptUnprotectData|sqlite)|CryptUnprotectData.{0,4000}Login Data"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "sekurlsa::logonpasswords",
+    "good": "login form"
+   }
+  },
+  {
+   "id": "ransom",
+   "severity": "حرجة",
+   "types": [
+    "pe",
+    "script"
+   ],
+   "title": "أوامر حذف النسخ الاحتياطية",
+   "why": "تسبق تشفير الملفات في برمجيات الفدية.",
+   "fix": "لا تشغله. خذ نسخة من ملفاتك على قرص خارجي.",
+   "ref": "MITRE T1490",
+   "patterns": [
+    "vssadmin(\\.exe)?\\s+delete\\s+shadows|wmic\\s+shadowcopy\\s+delete|bcdedit.{0,40}recoveryenabled\\s+no|wbadmin\\s+delete\\s+catalog"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "vssadmin delete shadows /all",
+    "good": "vssadmin list shadows"
+   }
+  },
+  {
+   "id": "webhook-exfil",
+   "severity": "عالية",
+   "types": [
+    "pe",
+    "script"
+   ],
+   "title": "يرسل بيانات لبوت تيليجرام أو ويب هوك",
+   "why": "طريقة شائعة لسرقة البيانات.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1567",
+   "patterns": [
+    "api\\.telegram\\.org/bot|discord(app)?\\.com/api/webhooks/"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "https://api.telegram.org/bot123",
+    "good": "https://example.com/api"
+   }
+  },
+  {
+   "id": "av-tamper",
+   "severity": "حرجة",
+   "types": [
+    "pe",
+    "script",
+    "lnk"
+   ],
+   "title": "يحاول يعطل Defender",
+   "why": "البرامج السليمة ما تطفي الحماية.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1562.001",
+   "patterns": [
+    "Set-MpPreference\\s+-Disable\\w+|Add-MpPreference\\s+-Exclusion|DisableAntiSpyware"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "Set-MpPreference -DisableRealtimeMonitoring $true",
+    "good": "Get-MpPreference"
+   }
+  },
+  {
+   "id": "ps-obfuscated",
+   "severity": "عالية",
+   "types": [
+    "script",
+    "lnk",
+    "office"
+   ],
+   "title": "أمر PowerShell مشفر أو مخفي",
+   "why": "إخفاء الأمر غرضه التهرب.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1027 T1059.001",
+   "patterns": [
+    "powershell.{0,200}\\s-e(nc|ncodedcommand)?\\s+[A-Za-z0-9+/=]{40,}|FromBase64String\\(.{0,200}(IEX|Invoke-Expression)|(IEX|Invoke-Expression).{0,200}FromBase64String|-w(indowstyle)?\\s+hidden.{0,200}-e(nc)?\\s"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "powershell -w hidden -enc QQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBB",
+    "good": "powershell Get-Date"
+   }
+  },
+  {
+   "id": "download-run",
+   "severity": "عالية",
+   "types": [
+    "script",
+    "lnk",
+    "office"
+   ],
+   "title": "ينزل ملف من النت ويشغله",
+   "why": "أول مرحلة في أغلب الإصابات.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1105",
+   "patterns": [
+    "DownloadString|DownloadFile|Invoke-WebRequest|\\biwr\\b|XMLHTTP|URLDownloadToFile|certutil.{0,60}-urlcache|bitsadmin.{0,60}/transfer",
+    "IEX|Invoke-Expression|Start-Process|WScript\\.Shell|\\.Run\\(|ShellExecute|cmd\\s+/c"
+   ],
+   "min": 2,
+   "test": {
+    "bad": "DownloadFile x; Start-Process x",
+    "good": "Invoke-WebRequest x"
+   }
+  },
+  {
+   "id": "script-obfuscation",
+   "severity": "متوسطة",
+   "types": [
+    "script",
+    "html"
+   ],
+   "title": "سكربت متعمد إخفاء محتواه",
+   "why": "سلاسل حروف مقطعة أو مرمزة.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1027",
+   "patterns": [
+    "(chr[wb]?\\(\\d+\\)\\s*[&+]\\s*){8,}|String\\.fromCharCode\\((\\d+\\s*,\\s*){30,}|(\\\\x[0-9a-f]{2}){60,}|eval\\(function\\(p,a,c,k,e"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "Chr(1)&Chr(1)&Chr(1)&Chr(1)&Chr(1)&Chr(1)&Chr(1)&Chr(1)&Chr(1)&",
+    "good": "x = 1"
+   }
+  },
+  {
+   "id": "lnk-command",
+   "severity": "عالية",
+   "types": [
+    "lnk"
+   ],
+   "title": "اختصار يشغل أداة أوامر",
+   "why": "اختصارات التصيد تشغل أوامر وهي تبان كملف.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1204.002",
+   "patterns": [
+    "(powershell|cmd\\.exe|mshta|wscript|rundll32|regsvr32|certutil|curl)(\\.exe)?"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "cmd.exe /c x",
+    "good": "C:\\Program Files\\App\\app.exe"
+   }
+  },
+  {
+   "id": "macro-autorun",
+   "severity": "عالية",
+   "types": [
+    "office"
+   ],
+   "title": "ماكرو يشتغل أول ما تفتح المستند",
+   "why": "مع تفعيل المحتوى ينفذ بدون تدخل.",
+   "fix": "لا تفعّل المحتوى.",
+   "ref": "MITRE T1137",
+   "patterns": [
+    "\\b(AutoOpen|Document_Open|Workbook_Open|Auto_Open)\\b"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "Sub AutoOpen()",
+    "good": "Sub Total()"
+   }
+  },
+  {
+   "id": "rtf-object",
+   "severity": "عالية",
+   "types": [
+    "office"
+   ],
+   "title": "RTF فيه كائن مضمن",
+   "why": "يستخدم لاستغلال ثغرات Office القديمة.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "CVE-2017-11882",
+   "patterns": [
+    "\\\\objupdate|\\\\objdata[\\s\\S]{0,400}(0105000002000000|d0cf11e0)"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "{\\rtf1 \\objupdate}",
+    "good": "{\\rtf1 hello}"
+   }
+  },
+  {
+   "id": "pdf-active",
+   "severity": "عالية",
+   "types": [
+    "pdf"
+   ],
+   "title": "PDF يشغل شي أول ما ينفتح",
+   "why": "ملفات PDF العادية ما تحتاج تشغل برامج.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1204.002",
+   "patterns": [
+    "/Launch\\b|/OpenAction[\\s\\S]{0,300}/(JavaScript|JS)\\b|/AA\\b[\\s\\S]{0,300}/(JavaScript|JS)\\b"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "/OpenAction << /S /JavaScript >>",
+    "good": "/Type /Page"
+   }
+  },
+  {
+   "id": "pdf-js",
+   "severity": "متوسطة",
+   "types": [
+    "pdf"
+   ],
+   "title": "PDF فيه JavaScript",
+   "why": "نادر في المستندات العادية.",
+   "fix": "افتحه بقارئ المتصفح.",
+   "ref": "MITRE T1059.007",
+   "patterns": [
+    "/(JavaScript|JS)\\b"
+   ],
+   "min": 1,
+   "test": {
+    "bad": "/JS (x)",
+    "good": "/Type /Page"
+   }
+  },
+  {
+   "id": "html-smuggling",
+   "severity": "عالية",
+   "types": [
+    "html"
+   ],
+   "title": "صفحة تبني ملف وتنزله من داخلها",
+   "why": "تمرير البرمجية الخبيثة عبر فلاتر البريد.",
+   "fix": "لا تشغله. إذا ما تعرف مصدره احجره.",
+   "ref": "MITRE T1027.006",
+   "patterns": [
+    "atob\\(|fromCharCode",
+    "new\\s+Blob\\(|msSaveOrOpenBlob",
+    "\\.download\\s*=|createObjectURL"
+   ],
+   "min": 3,
+   "test": {
+    "bad": "atob(x); new Blob([y]); a.download='x.iso'",
+    "good": "<p>hi</p>"
+   }
+  }
+ ]
+}

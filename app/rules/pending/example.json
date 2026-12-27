@@ -1,0 +1,8 @@
+{
+ "agent": "اسم العضو الجديد",
+ "rules": [
+  {"id": "example", "severity": "منخفضة", "title": "صفحة فيها كلمة TODO", "why": "ملاحظة مطور ظاهرة للزوار.", "fix": "احذفها.",
+   "check": {"type": "body_match", "regex": "TODO"},
+   "test": {"bad": {"body": "<!-- TODO -->"}, "good": {"body": "<p>ok</p>"}}}
+ ]
+}

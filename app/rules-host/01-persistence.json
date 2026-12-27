@@ -1,0 +1,208 @@
+{
+ "agent": "مراجع التشغيل التلقائي",
+ "rules": [
+  {
+   "id": "auto-lolbin",
+   "severity": "حرجة",
+   "title": "برنامج يشتغل تلقائياً بأمر مشبوه",
+   "why": "أوامر مشفرة أو تنزيل من النت وقت التشغيل أسلوب شائع للبرمجيات الخبيثة.",
+   "fix": "لا تحذف قبل ما تتأكد. شوف اسم البند ومن متى، وعطّله من Autoruns (Sysinternals) وشغّل Defender Offline.",
+   "ref": "MITRE T1059.001 T1547",
+   "table": "autoruns",
+   "match": {
+    "command": "(?i)(-e(nc|ncodedcommand)?\\s+[A-Za-z0-9+/=]{40,}|FromBase64String|DownloadString|DownloadFile|IEX\\s*\\(|Invoke-Expression|mshta(\\.exe)?[\\\"']?\\s+(https?:|javascript:|vbscript:)|regsvr32[^|]*/i:http|certutil[^|]*-urlcache|bitsadmin[^|]*/transfer|rundll32[^|]*javascript:|-w(indowstyle)?\\s+hidden.*(http|-enc))"
+   },
+   "test": {
+    "bad": {
+     "kind": "run",
+     "name": "x",
+     "command": "powershell -w hidden -enc QQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBBQQBB",
+     "path": "",
+     "signed": "signed"
+    },
+    "good": {
+     "kind": "run",
+     "name": "x",
+     "command": "\"C:\\Program Files\\App\\app.exe\"",
+     "path": "C:\\Program Files\\App\\app.exe",
+     "signed": "signed"
+    }
+   }
+  },
+  {
+   "id": "auto-drop-unsigned",
+   "severity": "عالية",
+   "title": "برنامج بدون توقيع يشتغل تلقائياً من مجلد مؤقت أو عام",
+   "why": "البرامج السليمة نادراً تقيم هناك.",
+   "fix": "افحص الملف في Defender أو VirusTotal وعطّل البند إذا ما تعرفه.",
+   "ref": "MITRE T1547.001",
+   "table": "autoruns",
+   "match": {
+    "path": "(?i)\\\\(AppData\\\\Local\\\\Temp|Windows\\\\Temp|Users\\\\Public|ProgramData\\\\[^\\\\]+\\.(exe|dll|scr|bat|cmd|ps1|vbs|js)$|\\$Recycle\\.Bin|Downloads)",
+    "signed": "unsigned"
+   },
+   "test": {
+    "bad": {
+     "kind": "run",
+     "name": "x",
+     "command": "x",
+     "path": "C:\\Users\\a\\AppData\\Local\\Temp\\x.exe",
+     "signed": "unsigned"
+    },
+    "good": {
+     "kind": "run",
+     "name": "x",
+     "command": "\"C:\\Program Files\\App\\app.exe\"",
+     "path": "C:\\Program Files\\App\\app.exe",
+     "signed": "signed"
+    }
+   }
+  },
+  {
+   "id": "auto-unsigned",
+   "severity": "متوسطة",
+   "title": "برنامج بدون توقيع رقمي يشتغل تلقائياً (للمراجعة)",
+   "why": "ممكن يكون أداة عادية، وممكن لا.",
+   "fix": "تأكد إنك تعرفه.",
+   "ref": "MITRE T1547",
+   "table": "autoruns",
+   "match": {
+    "signed": "^unsigned$"
+   },
+   "test": {
+    "bad": {
+     "kind": "run",
+     "name": "x",
+     "command": "x",
+     "path": "C:\\x\\y.exe",
+     "signed": "unsigned"
+    },
+    "good": {
+     "kind": "run",
+     "name": "x",
+     "command": "\"C:\\Program Files\\App\\app.exe\"",
+     "path": "C:\\Program Files\\App\\app.exe",
+     "signed": "signed"
+    }
+   },
+   "unless": {
+    "path": "(?i)\\\\(AppData\\\\Local\\\\Temp|Windows\\\\Temp|Users\\\\Public|ProgramData\\\\[^\\\\]+\\.(exe|dll|scr|bat|cmd|ps1|vbs|js)$|\\$Recycle\\.Bin|Downloads)"
+   }
+  },
+  {
+   "id": "winlogon-shell",
+   "severity": "حرجة",
+   "title": "قيمة Winlogon متغيرة",
+   "why": "تشغل برنامج مع كل تسجيل دخول.",
+   "fix": "الأصل: Shell=explorer.exe و Userinit=C:\\Windows\\system32\\userinit.exe",
+   "ref": "MITRE T1547.004",
+   "table": "autoruns",
+   "match": {
+    "kind": "^winlogon$"
+   },
+   "test": {
+    "bad": {
+     "kind": "winlogon",
+     "name": "x",
+     "command": "explorer.exe,evil.exe",
+     "path": "",
+     "signed": "signed"
+    },
+    "good": {
+     "kind": "run",
+     "name": "x",
+     "command": "\"C:\\Program Files\\App\\app.exe\"",
+     "path": "C:\\Program Files\\App\\app.exe",
+     "signed": "signed"
+    }
+   },
+   "unless": {
+    "command": "(?i)^(explorer\\.exe|([A-Z]:\\\\Windows\\\\system32\\\\)?userinit\\.exe)$"
+   }
+  },
+  {
+   "id": "ifeo",
+   "severity": "عالية",
+   "title": "برنامج مربوط بـ Debugger (IFEO)",
+   "why": "يشغل برنامج بدل برنامج، ويستخدم لفتح باب خلفي من شاشة الدخول.",
+   "fix": "احذف قيمة Debugger إذا ما أنت اللي حطيتها.",
+   "ref": "MITRE T1546.012",
+   "table": "autoruns",
+   "match": {
+    "kind": "^ifeo$"
+   },
+   "test": {
+    "bad": {
+     "kind": "ifeo",
+     "name": "x",
+     "command": "x",
+     "path": "",
+     "signed": "signed"
+    },
+    "good": {
+     "kind": "run",
+     "name": "x",
+     "command": "\"C:\\Program Files\\App\\app.exe\"",
+     "path": "C:\\Program Files\\App\\app.exe",
+     "signed": "signed"
+    }
+   }
+  },
+  {
+   "id": "appinit",
+   "severity": "عالية",
+   "title": "AppInit_DLLs مفعّلة",
+   "why": "مكتبة تنحقن في كل البرامج.",
+   "fix": "تأكد من مصدرها.",
+   "ref": "MITRE T1546.010",
+   "table": "autoruns",
+   "match": {
+    "kind": "^appinit$"
+   },
+   "test": {
+    "bad": {
+     "kind": "appinit",
+     "name": "x",
+     "command": "x",
+     "path": "",
+     "signed": "signed"
+    },
+    "good": {
+     "kind": "run",
+     "name": "x",
+     "command": "\"C:\\Program Files\\App\\app.exe\"",
+     "path": "C:\\Program Files\\App\\app.exe",
+     "signed": "signed"
+    }
+   }
+  },
+  {
+   "id": "wmi",
+   "severity": "حرجة",
+   "title": "اشتراك WMI ينفذ أوامر",
+   "why": "طريقة تخفي معروفة، نادرة في أجهزة المنزل.",
+   "fix": "راجعها بأداة Autoruns تبويب WMI.",
+   "ref": "MITRE T1546.003",
+   "table": "autoruns",
+   "match": {
+    "kind": "^wmi$"
+   },
+   "test": {
+    "bad": {
+     "kind": "wmi",
+     "name": "x",
+     "command": "x",
+     "path": "",
+     "signed": "signed"
+    },
+    "good": {
+     "kind": "run",
+     "name": "x",
+     "command": "\"C:\\Program Files\\App\\app.exe\"",
+     "path": "C:\\Program Files\\App\\app.exe",
+     "signed": "signed"
+    }
+   }
+  }
+ ]
+}

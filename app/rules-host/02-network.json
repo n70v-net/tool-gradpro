@@ -1,0 +1,150 @@
+{
+ "agent": "مراجع الشبكة والتحكم عن بعد",
+ "rules": [
+  {
+   "id": "conn-drop-unsigned",
+   "severity": "حرجة",
+   "title": "برنامج بدون توقيع من مجلد مؤقت متصل بالإنترنت",
+   "why": "هذا أقرب شكل لبرنامج تحكم عن بعد (C2).",
+   "fix": "افصل النت، ثم Defender Offline، وغيّر كلمات مرورك من جهاز ثاني.",
+   "ref": "MITRE T1071 T1219",
+   "table": "connections",
+   "match": {
+    "state": "Established",
+    "path": "(?i)\\\\(AppData\\\\Local\\\\Temp|Windows\\\\Temp|Users\\\\Public|ProgramData\\\\[^\\\\]+\\.(exe|dll|scr|bat|cmd|ps1|vbs|js)$|\\$Recycle\\.Bin|Downloads)",
+    "signed": "unsigned"
+   },
+   "test": {
+    "bad": {
+     "state": "Established",
+     "path": "C:\\Users\\a\\AppData\\Local\\Temp\\a.exe",
+     "signed": "unsigned"
+    },
+    "good": {
+     "state": "Established",
+     "path": "C:\\Program Files\\b\\b.exe",
+     "signed": "signed"
+    }
+   }
+  },
+  {
+   "id": "conn-script-host",
+   "severity": "عالية",
+   "title": "أداة نظام تستخدم عادة في الهجمات متصلة بالإنترنت",
+   "why": "mshta و rundll32 وأخواتها نادراً تحتاج النت.",
+   "fix": "راجع أمر تشغيلها وأبوها في قائمة العمليات.",
+   "ref": "MITRE T1218",
+   "table": "connections",
+   "match": {
+    "state": "Established",
+    "process": "(?i)^(mshta|rundll32|regsvr32|wscript|cscript|certutil|bitsadmin|msbuild|installutil)\\.exe$"
+   },
+   "test": {
+    "bad": {
+     "state": "Established",
+     "process": "mshta.exe"
+    },
+    "good": {
+     "state": "Established",
+     "process": "chrome.exe"
+    }
+   }
+  },
+  {
+   "id": "conn-unsigned",
+   "severity": "متوسطة",
+   "title": "برنامج بدون توقيع متصل بالإنترنت (للمراجعة)",
+   "why": "تأكد إنك تعرفه.",
+   "fix": "إذا ما تعرفه افحصه.",
+   "ref": "MITRE T1071",
+   "table": "connections",
+   "match": {
+    "state": "Established",
+    "signed": "^unsigned$"
+   },
+   "test": {
+    "bad": {
+     "state": "Established",
+     "signed": "unsigned",
+     "path": "C:\\x\\a.exe"
+    },
+    "good": {
+     "state": "Established",
+     "signed": "signed"
+    }
+   },
+   "unless": {
+    "path": "(?i)\\\\(AppData\\\\Local\\\\Temp|Windows\\\\Temp|Users\\\\Public|ProgramData\\\\[^\\\\]+\\.(exe|dll|scr|bat|cmd|ps1|vbs|js)$|\\$Recycle\\.Bin|Downloads)"
+   }
+  },
+  {
+   "id": "listen-unsigned",
+   "severity": "عالية",
+   "title": "برنامج بدون توقيع فاتح منفذ ينتظر اتصال",
+   "why": "ممكن يكون باب خلفي.",
+   "fix": "اقفل البرنامج إذا ما تعرفه وتأكد من الجدار الناري.",
+   "ref": "MITRE T1571",
+   "table": "connections",
+   "match": {
+    "state": "Listen",
+    "signed": "^unsigned$",
+    "local": "^(0\\.0\\.0\\.0|::)$"
+   },
+   "test": {
+    "bad": {
+     "state": "Listen",
+     "signed": "unsigned",
+     "local": "0.0.0.0"
+    },
+    "good": {
+     "state": "Listen",
+     "signed": "unsigned",
+     "local": "127.0.0.1"
+    }
+   }
+  },
+  {
+   "id": "beacon",
+   "severity": "عالية",
+   "title": "برنامج غير موقّع يرجع يتصل بنفس العنوان الخارجي باستمرار",
+   "why": "نمط «نبض» يشبه اتصال C2. مؤشر وليس إثبات.",
+   "fix": "ابحث عن العنوان والبرنامج قبل أي إجراء.",
+   "ref": "MITRE T1071 T1029",
+   "table": "repeats",
+   "match": {
+    "samples": "^[456]$",
+    "signed": "^unsigned$"
+   },
+   "test": {
+    "bad": {
+     "samples": 6,
+     "signed": "unsigned"
+    },
+    "good": {
+     "samples": 6,
+     "signed": "signed"
+    }
+   }
+  },
+  {
+   "id": "remote-tool",
+   "severity": "متوسطة",
+   "title": "برنامج تحكم عن بعد شغال",
+   "why": "سليم إذا أنت ركبته، وخطير إذا أحد ركبه لك.",
+   "fix": "إذا ما ركبته: أقفله واحذفه وغيّر كلمات مرورك.",
+   "ref": "MITRE T1219",
+   "table": "processes",
+   "match": {
+    "name": "(?i)(anydesk|teamviewer|screenconnect|connectwise|rustdesk|ultraviewer|atera|splashtop|logmein|vncserver|winvnc|tvnserver|remoteutilities|meshagent|ngrok|frpc|chisel|netsupport|client32)"
+   },
+   "test": {
+    "bad": {
+     "name": "AnyDesk.exe"
+    },
+    "good": {
+     "name": "explorer.exe"
+    }
+   }
+  }
+ ]
+}

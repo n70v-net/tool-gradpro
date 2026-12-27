@@ -1,0 +1,247 @@
+{
+ "agent": "مراجع الكود",
+ "rules": [
+  {
+   "id": "secret",
+   "severity": "حرجة",
+   "title": "مفتاح أو سر مكتوب داخل الملف",
+   "why": "أي أحد يشوف الكود يقدر يستخدمه.",
+   "fix": "انقله لمتغيرات البيئة وغيّر المفتاح.",
+   "ref": "CWE-798",
+   "match": {
+    "ext": ".",
+    "line": "AKIA[0-9A-Z]{16}|AIza[\\w-]{35}|GOCSPX-[\\w-]{20,}|gh[pousr]_\\w{36}|sk-[\\w-]{32,}|sk_live_\\w{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----"
+   },
+   "test": {
+    "bad": {
+     "ext": ".py",
+     "line": "k='AKIAABCDEFGHIJKLMNOP'"
+    },
+    "good": {
+     "ext": ".py",
+     "line": "k=os.environ['K']"
+    }
+   }
+  },
+  {
+   "id": "password-literal",
+   "severity": "عالية",
+   "title": "كلمة مرور مكتوبة في الكود (للمراجعة)",
+   "why": "تتسرب مع الكود.",
+   "fix": "خذها من الإعدادات.",
+   "ref": "CWE-259",
+   "match": {
+    "ext": "\\.(py|js|ts|php|java|cs|go|rb|ps1|json|yml|yaml|env|ini)$",
+    "line": "(?i)\\b(password|passwd|db_pass)\\b[\\\"']?\\s*[:=]\\s*[\\\"'][^\\\"'$<{ ]{4,}[\\\"']"
+   },
+   "test": {
+    "bad": {
+     "ext": ".php",
+     "line": "$password = 'S3cret!';"
+    },
+    "good": {
+     "ext": ".py",
+     "line": "password = input()"
+    }
+   }
+  },
+  {
+   "id": "shell-true",
+   "severity": "عالية",
+   "title": "أمر نظام عبر الصدفة",
+   "why": "خطر حقن أوامر إذا دخله نص من المستخدم.",
+   "fix": "مرر الأمر كقائمة بدون shell.",
+   "ref": "CWE-78",
+   "match": {
+    "ext": "\\.py$",
+    "line": "shell\\s*=\\s*True|os\\.system\\("
+   },
+   "test": {
+    "bad": {
+     "ext": ".py",
+     "line": "subprocess.run(c, shell=True)"
+    },
+    "good": {
+     "ext": ".py",
+     "line": "subprocess.run(['ls'])"
+    }
+   }
+  },
+  {
+   "id": "eval",
+   "severity": "عالية",
+   "title": "تنفيذ نص كأنه كود",
+   "why": "لو وصله مدخل المستخدم ينفذ أي شي.",
+   "fix": "استبدله بتحليل آمن (JSON مثلاً).",
+   "ref": "CWE-95",
+   "match": {
+    "ext": "\\.(py|js|ts|php|jsx|tsx)$",
+    "line": "(?<![\\w.$])eval\\s*\\("
+   },
+   "test": {
+    "bad": {
+     "ext": ".js",
+     "line": "eval(input)"
+    },
+    "good": {
+     "ext": ".js",
+     "line": "model.eval()"
+    }
+   }
+  },
+  {
+   "id": "deserialize",
+   "severity": "عالية",
+   "title": "قراءة بيانات قد تنفذ كود",
+   "why": "ملف خبيث ينفذ أوامر وقت القراءة.",
+   "fix": "استخدم JSON أو safe_load.",
+   "ref": "CWE-502",
+   "match": {
+    "ext": "\\.(py|php)$",
+    "line": "yaml\\.load\\((?!.*SafeLoader)|pickle\\.loads?\\(|unserialize\\(\\s*\\$_"
+   },
+   "test": {
+    "bad": {
+     "ext": ".py",
+     "line": "pickle.loads(x)"
+    },
+    "good": {
+     "ext": ".py",
+     "line": "yaml.safe_load(x)"
+    }
+   }
+  },
+  {
+   "id": "tls-off",
+   "severity": "عالية",
+   "title": "فحص شهادة الاتصال مقفل",
+   "why": "أي أحد بالوسط يقدر يقرأ ويغير.",
+   "fix": "لا تعطل التحقق.",
+   "ref": "CWE-295",
+   "match": {
+    "ext": "\\.(py|js|ts|go|cs)$",
+    "line": "verify\\s*=\\s*False|rejectUnauthorized\\s*:\\s*false|InsecureSkipVerify\\s*:\\s*true"
+   },
+   "test": {
+    "bad": {
+     "ext": ".js",
+     "line": "{rejectUnauthorized: false}"
+    },
+    "good": {
+     "ext": ".js",
+     "line": "{rejectUnauthorized: true}"
+    }
+   }
+  },
+  {
+   "id": "sql-concat",
+   "severity": "عالية",
+   "title": "استعلام قاعدة بيانات مبني بلصق النصوص",
+   "why": "احتمال SQL injection.",
+   "fix": "استخدم معاملات (parameterized).",
+   "ref": "CWE-89",
+   "match": {
+    "ext": "\\.(py|js|ts|php|java|cs)$",
+    "line": "(?i)(execute|query)\\w*\\(\\s*(f[\\\"'].*(select|insert|update|delete)\\b.*\\{|[\\\"'`].*(select|insert|update|delete)\\b.*(\\$\\{|[\\\"']\\s*[+.]\\s*\\$?\\w))"
+   },
+   "test": {
+    "bad": {
+     "ext": ".py",
+     "line": "cur.execute(f\"select * from u where id={i}\")"
+    },
+    "good": {
+     "ext": ".py",
+     "line": "cur.execute('select * from u where id=?', (i,))"
+    }
+   }
+  },
+  {
+   "id": "xss-sink",
+   "severity": "متوسطة",
+   "title": "إدخال HTML مباشرة في الصفحة",
+   "why": "لو فيه نص من المستخدم يصير XSS.",
+   "fix": "استخدم textContent أو رمّز النص.",
+   "ref": "CWE-79",
+   "match": {
+    "ext": "\\.(js|ts|jsx|tsx|html|vue)$",
+    "line": "\\.innerHTML\\s*\\+?=(?!\\s*[\\\"'`][^$+]*[\\\"'`]\\s*;?\\s*$)|document\\.write\\(|dangerouslySetInnerHTML"
+   },
+   "test": {
+    "bad": {
+     "ext": ".js",
+     "line": "e.innerHTML = name;"
+    },
+    "good": {
+     "ext": ".js",
+     "line": "e.innerHTML = '';"
+    }
+   }
+  },
+  {
+   "id": "php-input",
+   "severity": "حرجة",
+   "title": "مدخل المستخدم يدخل أمر أو تضمين ملف",
+   "why": "تنفيذ أوامر أو قراءة ملفات الخادم.",
+   "fix": "لا تمرر $_GET/$_POST لهذه الدوال.",
+   "ref": "CWE-98",
+   "match": {
+    "ext": "\\.php$",
+    "line": "(system|exec|shell_exec|passthru|include|require)(_once)?\\s*\\(?[^;]*\\$_(GET|POST|REQUEST|COOKIE)"
+   },
+   "test": {
+    "bad": {
+     "ext": ".php",
+     "line": "include($_GET['p']);"
+    },
+    "good": {
+     "ext": ".php",
+     "line": "include('a.php');"
+    }
+   }
+  },
+  {
+   "id": "debug-on",
+   "severity": "متوسطة",
+   "title": "وضع التصحيح مفعّل",
+   "why": "يعرض تفاصيل داخلية للزوار.",
+   "fix": "أطفئه في الإنتاج.",
+   "ref": "CWE-489",
+   "match": {
+    "ext": "\\.(py|env|ini|php)$",
+    "line": "(?i)\\b(DEBUG\\s*=\\s*True|APP_DEBUG\\s*=\\s*true|display_errors\\s*=\\s*(1|On))\\b"
+   },
+   "test": {
+    "bad": {
+     "ext": ".env",
+     "line": "APP_DEBUG=true"
+    },
+    "good": {
+     "ext": ".env",
+     "line": "APP_DEBUG=false"
+    }
+   }
+  },
+  {
+   "id": "iex",
+   "severity": "متوسطة",
+   "title": "PowerShell ينفذ نص (Invoke-Expression)",
+   "why": "خطر تنفيذ أوامر غير مقصودة.",
+   "fix": "استدع الأمر مباشرة.",
+   "ref": "CWE-95",
+   "match": {
+    "ext": "\\.ps1$",
+    "line": "(?i)\\b(iex|Invoke-Expression)\\b"
+   },
+   "test": {
+    "bad": {
+     "ext": ".ps1",
+     "line": "iex $x"
+    },
+    "good": {
+     "ext": ".ps1",
+     "line": "Get-Item $x"
+    }
+   }
+  }
+ ]
+}
