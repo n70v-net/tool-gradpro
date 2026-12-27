@@ -21,8 +21,10 @@ def run(cmd, timeout=900):
     """One command without a console window; the stop button ends it."""
     if running["stop"]:
         return 130, "أوقفتها أنت"
+    # started from PowerShell 7, the inherited module path hides Windows PowerShell's own commands; let it build its own
+    env = {k: v for k, v in os.environ.items() if k.upper() != "PSMODULEPATH"}
     try:
-        proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
+        proc = subprocess.Popen(cmd, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=NO_WINDOW)
     except OSError as e:
         return 127, str(e)
     running["proc"] = proc

@@ -59,6 +59,7 @@ class OnWindows(unittest.TestCase):
         facts = hostcheck.collect(server.run)
         for table in ("autoruns", "processes", "connections", "system"):
             self.assertGreater(len(facts[table]), 0, table)
+        self.assertIn("signed", {p["signed"] for p in facts["processes"]})  # signatures really get checked
         hostcheck.analyse(facts)
 
     def test_quarantine_restore_and_changed_plan(self):
